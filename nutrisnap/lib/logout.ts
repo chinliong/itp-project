@@ -3,5 +3,5 @@ import { auth } from "@/lib/firebase";
 
 export const logout = async () => {
   await signOut(auth);
-  document.cookie = "token=; path=/; max-age=0"; // Clear JWT cookie
+  await fetch("/api/logout", { method: "POST" });
 };

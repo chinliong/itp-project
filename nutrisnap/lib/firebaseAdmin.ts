@@ -1,6 +1,7 @@
 import { initializeApp, cert, getApps } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 
+// Service account from .env variables
 const serviceAccount = {
   type: "service_account",
   project_id: process.env.FIREBASE_PROJECT_ID,
@@ -14,9 +15,15 @@ const serviceAccount = {
   client_x509_cert_url: process.env.FIREBASE_CLIENT_CERT_URL,
 };
 
-const app = getApps().length === 0 ? initializeApp({ credential: cert(serviceAccount as any) }) : undefined;
-const adminAuth = getAuth();
+// Initialize app once
+if (!getApps().length) {
+  initializeApp({ credential: cert(serviceAccount as any) });
+}
 
+// ✅ Export the auth instance
+export const auth = getAuth();
+
+// ✅ Export token decoder
 export const decodeIdToken = async (token: string) => {
-  return await adminAuth.verifyIdToken(token);
+  return await auth.verifyIdToken(token);
 };

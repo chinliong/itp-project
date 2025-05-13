@@ -25,9 +25,11 @@ export default function LoginPage() {
       schema.parse({ email, password });
       const result = await signInWithEmailAndPassword(auth, email, password);
       const token = await result.user.getIdToken(); // Firebase JWT token
-      document.cookie = `token=${token}; path=/; secure; samesite=strict`;
-      console.log("Logged in token:", token);
-
+await fetch("/api/sessionLogin", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ idToken: token }),
+});
       router.push("/scan");
     } catch (err: any) {
       if (err.name === "ZodError") {
@@ -41,10 +43,32 @@ export default function LoginPage() {
   return (
     <main className="min-h-screen flex flex-col items-center justify-center px-4 space-y-6">
       <h2 className="text-2xl font-bold">🔐 Login to NutriSnap</h2>
-      <Input placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
-      <Input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
+      <Input
+        placeholder="Email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+      />
+      <Input
+        type="password"
+        placeholder="Password"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+      />
       {error && <p className="text-red-500 text-sm">{error}</p>}
-      <Button className="w-full" onClick={handleLogin}>Login</Button>
+
+      <Button className="w-full" onClick={handleLogin}>
+        Login
+      </Button>
+
+      <p className="text-sm text-muted-foreground text-center">
+        Don’t have an account?{" "}
+        <button
+          onClick={() => router.push("/register")}
+          className="text-blue-600 underline"
+        >
+          Register here
+        </button>
+      </p>
     </main>
   );
 }

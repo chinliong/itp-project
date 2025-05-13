@@ -1,4 +1,14 @@
 /** @type {import('next').NextConfig} */
-const nextConfig = {}
+const withPWA = require("next-pwa")({
+  dest: "public",
+  register: true,
+  skipWaiting: true,
+  disable: process.env.NODE_ENV === "development", // PWA only in production
+});
 
-module.exports = nextConfig
+const nextConfig = {
+  reactStrictMode: true,
+  // Add other Next.js config options here if needed
+};
+
+module.exports = withPWA(nextConfig);
