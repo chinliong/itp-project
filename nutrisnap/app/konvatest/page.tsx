@@ -1,0 +1,231 @@
+"use client";
+
+import { useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
+
+const KonvaCanvas = dynamic(async () => {
+  const mod = await import("react-konva");
+  return () => {
+    const [regions, setRegions] = useState<{
+      points: { x: number; y: number }[];
+      color: string;
+      label: string;
+    }[]>([]);
+    const [currentPoints, setCurrentPoints] = useState<{ x: number; y: number }[]>([]);
+    const [imageObj, setImageObj] = useState<HTMLImageElement | null>(null);
+    const [currentLabel, setCurrentLabel] = useState("");
+    const [mode, setMode] = useState<"draw" | "edit">("draw");
+    const [selectedRegionIndex, setSelectedRegionIndex] = useState<number | null>(null);
+    const stageRef = useRef<any>(null);
+
+    const handleStageClick = (e: any) => {
+      const clickedOnEmpty = e.target === e.target.getStage();
+      if (clickedOnEmpty) {
+        setSelectedRegionIndex(null);
+      }
+    };
+
+    const handleDrawPoint = (e: any) => {
+      if (mode === "draw" && currentLabel) {
+        const pos = e.target.getStage().getPointerPosition();
+        if (pos) {
+          setCurrentPoints(prev => [...prev, pos]);
+        }
+      }
+    };
+
+    const completePolygon = () => {
+      if (currentPoints.length >= 3 && currentLabel) {
+        const newRegion = {
+          points: currentPoints,
+          color: getRandomColor(),
+          label: currentLabel,
+        };
+        setRegions(prev => [...prev, newRegion]);
+        setCurrentPoints([]);
+        setCurrentLabel("");
+        setMode("edit");
+        setSelectedRegionIndex(null);
+      }
+      
+    else {
+    setSelectedRegionIndex(null); // If not drawing, also clear selection
+    setMode("draw");
+    }
+    };
+
+    const handleDragMove = (e: any, regionIdx: number, pointIdx: number) => {
+      const pos = e.target.position();
+      setRegions(prev => {
+        const updated = [...prev];
+        updated[regionIdx].points[pointIdx] = pos;
+        return updated;
+      });
+    };
+
+    const getPolygonCenter = (points: { x: number; y: number }[]) => {
+      const x = points.reduce((sum, p) => sum + p.x, 0) / points.length;
+      const y = points.reduce((sum, p) => sum + p.y, 0) / points.length;
+      return { x, y };
+    };
+
+    const handleDeleteRegion = () => {
+      if (selectedRegionIndex !== null) {
+        setRegions(prev => prev.filter((_, idx) => idx !== selectedRegionIndex));
+        setSelectedRegionIndex(null);
+      }
+    };
+
+    return (
+      <>
+        <div className="mb-4 flex flex-col items-center gap-2">
+          <input
+            type="file"
+            accept="image/*"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
+              const img = new window.Image();
+              img.onload = () => setImageObj(img);
+              img.src = URL.createObjectURL(file);
+            }}
+          />
+          <input
+            type="text"
+            placeholder="Enter region name"
+            value={currentLabel}
+            onChange={(e) => setCurrentLabel(e.target.value)}
+            className="border p-1 rounded w-64"
+          />
+          <div className="flex gap-2">
+            <button
+              onClick={() => {
+                setMode("draw");
+                setSelectedRegionIndex(null);
+              }}
+              className={`px-3 py-1 border rounded ${mode === "draw" ? "bg-blue-500 text-white" : "bg-white"}`}
+            >
+              Draw
+            </button>
+            <button
+              onClick={() => setMode("edit")}
+              className={`px-3 py-1 border rounded ${mode === "edit" ? "bg-purple-500 text-white" : "bg-white"}`}
+            >
+              Edit
+            </button>
+            <button
+              onClick={completePolygon}
+              className="px-3 py-1 border rounded bg-green-600 text-white"
+            >
+              Complete Polygon
+            </button>
+            {selectedRegionIndex !== null && (
+              <button
+                onClick={handleDeleteRegion}
+                className="px-3 py-1 border rounded bg-red-600 text-white"
+              >
+                Delete Region
+              </button>
+            )}
+          </div>
+        </div>
+
+        <mod.Stage
+          width={650}
+          height={500}
+          onMouseDown={(e) => {
+            handleStageClick(e);
+            handleDrawPoint(e);
+          }}
+          style={{ border: "1px solid #ccc", background: "white" }}
+          ref={stageRef}
+        >
+          <mod.Layer>
+            {imageObj && <mod.Image image={imageObj} width={650} height={500} />}
+
+            {regions.map((region, regionIdx) => (
+              <>
+                <mod.Line
+                  key={`region-${regionIdx}`}
+                  points={region.points.flatMap(p => [p.x, p.y])}
+                  fill={region.color}
+                  stroke={selectedRegionIndex === regionIdx ? "yellow" : "black"}
+                  strokeWidth={2}
+                  closed
+                  opacity={0.6}
+                  onClick={(e) => {
+                    e.cancelBubble = true;
+                    setSelectedRegionIndex(regionIdx);
+                  }}
+                />
+                {mode === "edit" && region.points.map((point, pointIdx) => (
+                  <mod.Circle
+                    key={`handle-${regionIdx}-${pointIdx}`}
+                    x={point.x}
+                    y={point.y}
+                    radius={5}
+                    fill="white"
+                    stroke="black"
+                    strokeWidth={1}
+                    draggable
+                    onDragMove={(e) => handleDragMove(e, regionIdx, pointIdx)}
+                    onClick={(e) => (e.cancelBubble = true)}
+                  />
+                ))}
+                <mod.Text
+                  text={region.label}
+                  fontSize={14}
+                  fill="white"
+                  {...getPolygonCenter(region.points)}
+                />
+              </>
+            ))}
+
+            {currentPoints.length > 1 && (
+              <mod.Line
+                points={currentPoints.flatMap(p => [p.x, p.y])}
+                stroke="#555"
+                strokeWidth={2}
+              />
+            )}
+          </mod.Layer>
+        </mod.Stage>
+
+        <div className="mt-4 w-full max-w-md">
+          <h2 className="font-semibold text-lg mb-2">Labeled Regions</h2>
+          {regions.map((region, idx) => (
+            <div key={idx} className="border p-2 mb-2 rounded bg-gray-100">
+              <strong>Region #{idx + 1}</strong>
+              <p>Label: {region.label}</p>
+              <p>Color: <span style={{ color: region.color }}>{region.color}</span></p>
+            </div>
+          ))}
+        </div>
+      </>
+    );
+  };
+}, { ssr: false });
+
+const getRandomColor = () => {
+  const colors = ["red", "green", "blue", "orange", "purple"];
+  return colors[Math.floor(Math.random() * colors.length)];
+};
+
+export default function DrawingPage() {
+  const router = useRouter();
+
+  return (
+    <main className="min-h-screen flex flex-col items-center justify-center p-4">
+      <div className="mb-4 w-full max-w-2xl flex justify-start">
+        <button
+          onClick={() => router.push("/")}
+          className="px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded"
+        >
+          ← Back
+        </button>
+      </div>
+      <KonvaCanvas />
+    </main>
+  );
+}
