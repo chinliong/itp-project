@@ -7,6 +7,8 @@ import { createUserWithEmailAndPassword } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Toaster } from "@/components/ui/toaster"
+import { useToast } from "@/hooks/use-toast"
 
 const schema = z.object({
   email: z.string().email(),
@@ -18,19 +20,25 @@ export default function RegisterPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const router = useRouter();
+  const { toast } = useToast(); // ✅
 
   const handleRegister = async () => {
     try {
       setError("");
       schema.parse({ email, password });
-      const result = await createUserWithEmailAndPassword(auth, email, password);
-      const token = await result.user.getIdToken(); // Firebase JWT token
-await fetch("/api/sessionLogin", {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ idToken: token }),
-});
-      router.push("/scan");
+      await createUserWithEmailAndPassword(auth, email, password);
+
+      // ✅ Show toast
+      toast({
+        title: "Registration successful!",
+        description: "You can now log in to NutriSnap.",
+        duration: 3000,
+      });
+
+      // ✅ Redirect after 2s
+      setTimeout(() => {
+        router.push("/login");
+      }, 2000);
     } catch (err: any) {
       if (err.name === "ZodError") {
         setError(err.errors[0].message);

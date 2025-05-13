@@ -19,32 +19,38 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const router = useRouter();
 
-  const handleLogin = async () => {
-    try {
-      setError("");
-      schema.parse({ email, password });
-      const result = await signInWithEmailAndPassword(auth, email, password);
-      const token = await result.user.getIdToken(); // Firebase JWT token
-      const res = await fetch("/api/sessionLogin", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idToken: token }),
-      });
+ const handleLogin = async () => {
+  try {
+    setError("");
+    schema.parse({ email, password });
 
-      if (!res.ok) {
-        const text = await res.text();
-        throw new Error(`Session login failed: ${text}`);
-      }
+    const result = await signInWithEmailAndPassword(auth, email, password);
 
-      router.push("/scan");
-    } catch (err: any) {
-      if (err.name === "ZodError") {
-        setError(err.errors[0].message);
-      } else {
-        setError(err.message);
-      }
+    const token = await result.user.getIdToken();
+
+    const res = await fetch("/api/sessionLogin", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ idToken: token }),
+    });
+
+    if (!res.ok) {
+      const text = await res.text();
+      console.error("❌ Session login failed:", text);
+      throw new Error(`Session login failed: ${text}`);
     }
-  };
+
+    router.push("/konvatest");
+  } catch (err: any) {
+    console.error("💥 Login error:", err);
+    if (err.name === "ZodError") {
+      setError(err.errors[0].message);
+    } else {
+      setError(err.message);
+    }
+  }
+};
+
 
   return (
     <main className="min-h-screen flex flex-col items-center justify-center px-4 space-y-6">

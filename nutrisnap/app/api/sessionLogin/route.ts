@@ -7,7 +7,7 @@ export async function POST(req: Request) {
 
     if (!idToken) return new Response("Missing ID token", { status: 400 });
 
-    const expiresIn = 60 * 60 * 24 * 5 * 1000; // 5 days
+    const expiresIn = 60 * 60 * 24 * 5 * 1000;
     const sessionCookie = await auth.createSessionCookie(idToken, { expiresIn });
 
     const cookie = serialize("session", sessionCookie, {
@@ -24,7 +24,8 @@ export async function POST(req: Request) {
         "Set-Cookie": cookie,
       },
     });
-  } catch (err) {
+  } catch (err: any) {
+    console.error("🔥 Session error:", err.message, err.stack);
     return new Response("Failed to create session", { status: 500 });
   }
 }
