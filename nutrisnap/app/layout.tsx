@@ -17,17 +17,22 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-     <head>
-  <link rel="manifest" href="/manifest.json" />
-  <meta name="theme-color" content="#10B981" />
-  <link rel="apple-touch-icon" href="/icons/icon-180.png" />
+      <head>
+        <link rel="manifest" href="/manifest.json" />
+        <meta name="theme-color" content="#10B981" />
+        <link rel="apple-touch-icon" href="/icons/icon-180.png" />
 
-  {/* ✅ PNG favicon */}
-  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+        {/* ✅ PNG favicon */}
+        <link
+          rel="icon"
+          type="image/png"
+          sizes="32x32"
+          href="/icons/favicon-32.png"
+        />
 
-  {/* ✅ ICO fallback (optional but recommended) */}
-  <link rel="shortcut icon" href="/favicon.ico" />
-</head>
+        {/* ✅ ICO fallback (optional but recommended) */}
+        <link rel="shortcut icon" href="/favicon.ico" />
+      </head>
 
       <body className={inter.className}>{children}</body>
     </html>
