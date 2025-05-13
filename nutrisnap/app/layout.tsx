@@ -5,6 +5,7 @@ import { Inter } from "next/font/google";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
+  manifest: "/manifest.json",
   title: "NutriSnap",
   description: "Scan meals and get nutrition facts instantly",
   themeColor: "#10B981",
@@ -20,7 +21,7 @@ export default function RootLayout({
       <head>
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#10B981" />
-<link rel="apple-touch-icon" href="/icons/icon-180.png" />
+        <link rel="apple-touch-icon" href="/icons/icon-180.png" />
 
         {/* ✅ PNG favicon */}
         <link
@@ -34,7 +35,9 @@ export default function RootLayout({
         <link rel="shortcut icon" href="/favicon.ico" />
       </head>
 
-      <body className={inter.className}>{children}</body>
+      <body className={inter.className}>
+        {children}
+      </body>
     </html>
   );
 }

@@ -25,11 +25,17 @@ export default function LoginPage() {
       schema.parse({ email, password });
       const result = await signInWithEmailAndPassword(auth, email, password);
       const token = await result.user.getIdToken(); // Firebase JWT token
-await fetch("/api/sessionLogin", {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ idToken: token }),
-});
+      const res = await fetch("/api/sessionLogin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idToken: token }),
+      });
+
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(`Session login failed: ${text}`);
+      }
+
       router.push("/scan");
     } catch (err: any) {
       if (err.name === "ZodError") {
