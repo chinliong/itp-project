@@ -1,36 +1,33 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import app from "@/lib/firebase";
 import { Button } from "@/components/ui/button";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export default function Home() {
-  const router = useRouter();
+  const [firebaseStatus, setFirebaseStatus] = useState<"success" | "error" | "loading">("loading");
+
+  useEffect(() => {
+    try {
+      if (app.name) {
+        setFirebaseStatus("success");
+      } else {
+        setFirebaseStatus("error");
+      }
+    } catch (err) {
+      setFirebaseStatus("error");
+    }
+  }, []);
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-[#f9fafb] to-[#e5e7eb] flex flex-col items-center justify-center px-6">
-      <div className="text-center space-y-6">
-        <h1 className="text-4xl md:text-5xl font-bold text-gray-800">🍽️ NutriSnap</h1>
-        <p className="text-lg text-gray-600 max-w-xl mx-auto">
-          Instantly analyze your food with AI. Snap. Scan. Know.
-        </p>
-
-        <div className="flex flex-col sm:flex-row justify-center gap-4 pt-6">
-          <Button 
-            className="px-6 py-2 text-lg"
-            onClick={() => router.push("/guest")}
-          >
-            🚀 Continue as Guest
-          </Button>
-
-          <Button 
-            variant="outline" 
-            className="px-6 py-2 text-lg"
-            onClick={() => router.push("/login")}
-          >
-            🔐 Login with Password
-          </Button>
-        </div>
-      </div>
+    <main className="min-h-screen flex flex-col items-center justify-center space-y-4">
+      <Link href="/konvatest">
+      <Button>Welcome to NutriSnap</Button>
+      </Link>
+      {firebaseStatus === "loading" && <p className="text-sm text-muted-foreground">Connecting to Firebase...</p>}
+      {firebaseStatus === "success" && <p className="text-green-600 text-sm">✅ Firebase connected successfully</p>}
+      {firebaseStatus === "error" && <p className="text-red-600 text-sm">❌ Firebase connection failed</p>}
     </main>
   );
 }
