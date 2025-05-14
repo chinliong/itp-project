@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import React from "react";
-
+import LogoutButton from "@/components/LogoutButton";
 const KonvaCanvas = dynamic(
   async () => {
     const mod = await import("react-konva");
@@ -86,6 +86,7 @@ const KonvaCanvas = dynamic(
 
       return (
         <>
+        <LogoutButton/>
           <div className="mb-4 flex flex-col items-center gap-2">
             <input
               type="file"

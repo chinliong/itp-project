@@ -8,7 +8,6 @@ import { auth, db } from "@/lib/firebase";
 import { doc, setDoc } from "firebase/firestore";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Toaster } from "@/components/ui/toaster";
 import { useToast } from "@/hooks/use-toast";
 
 const schema = z.object({
@@ -21,12 +20,13 @@ const schema = z.object({
 });
 
 export default function RegisterPage() {
+  const router = useRouter();
+  const { toast } = useToast();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
   const [error, setError] = useState("");
-  const router = useRouter();
-  const { toast } = useToast();
 
   const handleRegister = async () => {
     try {
@@ -41,20 +41,24 @@ export default function RegisterPage() {
       const user = userCredential.user;
 
       if (user) {
-        const userRef = doc(db, "users", user.uid);
-        await setDoc(userRef, {
-          email: email,
-          username: username,
+        await setDoc(doc(db, "users", user.uid), {
+          email,
+          username,
           createdAt: new Date(),
-          updatedAt: new Date(), // Add updatedAt on creation
+          updatedAt: new Date(),
         });
       }
 
       toast({
-        title: "Registration successful!",
+        title: "🎉 Registration successful!",
         description: "You can now log in to NutriSnap.",
         duration: 3000,
       });
+
+      // Optional: Reset form state
+      setEmail("");
+      setPassword("");
+      setUsername("");
 
       setTimeout(() => {
         router.push("/login");
@@ -72,37 +76,46 @@ export default function RegisterPage() {
   return (
     <main className="min-h-screen flex flex-col items-center justify-center px-4 space-y-6">
       <h2 className="text-2xl font-bold">📝 Register for NutriSnap</h2>
-      <Input
-        placeholder="Email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-      />
-      <Input
-        type="password"
-        placeholder="Password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-      />
-      <Input
-        placeholder="Username"
-        value={username}
-        onChange={(e) => setUsername(e.target.value)}
-      />
-      {error && <p className="text-red-500 text-sm">{error}</p>}
-      <Button className="w-full" onClick={handleRegister}>
-        Register
-      </Button>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          handleRegister();
+        }}
+        className="space-y-4 w-full max-w-sm"
+      >
+        <Input
+          placeholder="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <Input
+          type="password"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        <Input
+          placeholder="Username"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+        />
+        {error && <p className="text-red-500 text-sm">{error}</p>}
+
+        <Button type="submit" className="w-full">
+          Register
+        </Button>
+      </form>
 
       <p className="text-sm text-muted-foreground text-center">
         Already have an account?{" "}
         <button
+          type="button"
           onClick={() => router.push("/login")}
           className="text-blue-600 underline"
         >
           Login here
         </button>
       </p>
-      <Toaster />
     </main>
   );
 }

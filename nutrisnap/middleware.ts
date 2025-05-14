@@ -1,38 +1,30 @@
-// import { NextRequest, NextResponse } from "next/server";
-
-// // All public pages that don't require login
-// const publicPages = ["/", "/login", "/register", "/konvatest"];
-
-// export function middleware(req: NextRequest) {
-//   const session = req.cookies.get("session")?.value;
-//   const isPublicPage = publicPages.includes(req.nextUrl.pathname);
-
-//   // ✅ If user is already logged in and visits login/register → send to /konvatest
-//   if (isPublicPage && session && req.nextUrl.pathname !== "/") {
-//     return NextResponse.redirect(new URL("/konvatest", req.url));
-//   }
-
-//   // ✅ If user is not logged in and visits a protected page → send to /
-//   if (!isPublicPage && !session) {
-//     return NextResponse.redirect(new URL("/", req.url));
-//   }
-
-//   return NextResponse.next();
-// }
-
-// export const config = {
-//   matcher: ["/((?!_next/static|_next/image|favicon.ico|icons|manifest.json|api).*)"],
-// };
-
-
 import { NextRequest, NextResponse } from "next/server";
 
 export function middleware(req: NextRequest) {
+  const { pathname } = req.nextUrl;
+  const session = req.cookies.get("session")?.value;
+
+  // mark "/" as public so we can redirect it when already logged in
+  const publicPaths = ["/", "/login", "/register"];
+  const protectedPath = "/konvatest";
+
+  // 1. If visiting any public path with a session → go to /konvatest
+  if (publicPaths.includes(pathname) && session) {
+    return NextResponse.redirect(new URL("/konvatest", req.url));
+  }
+
+  // 2. If visiting /konvatest without a session → go to /login
+  if (pathname === protectedPath && !session) {
+    return NextResponse.redirect(new URL("/login", req.url));
+  }
+
+  // 3. All other routes proceed as normal
   return NextResponse.next();
 }
 
 export const config = {
   matcher: [
+    // runs on all non-_next, non-API, non-static routes
     "/((?!_next/static|_next/image|favicon.ico|icons|manifest.json|api).*)",
   ],
 };
