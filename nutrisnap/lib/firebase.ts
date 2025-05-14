@@ -1,5 +1,6 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
+import { getFirestore } from "firebase/firestore"; // Import getFirestore
 import { getAnalytics, isSupported } from "firebase/analytics";
 
 // Your Firebase config
@@ -19,6 +20,9 @@ const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 // Auth instance
 const auth = getAuth(app);
 
+// Firestore instance
+const db = getFirestore(app); // Initialize and export Firestore
+
 // Optional: Safely initialize analytics in the browser
 if (typeof window !== "undefined") {
   isSupported().then((supported) => {
@@ -26,4 +30,4 @@ if (typeof window !== "undefined") {
   });
 }
 
-export { app, auth };
+export { app, auth, db }; // Export db

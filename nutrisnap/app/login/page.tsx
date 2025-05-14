@@ -1,10 +1,12 @@
+// LoginPage.tsx (client component)
 "use client";
 
 import { useState } from "react";
 import { z } from "zod";
 import { useRouter } from "next/navigation";
 import { signInWithEmailAndPassword } from "firebase/auth";
-import { auth } from "@/lib/firebase";
+import { auth, db } from "@/lib/firebase"; // Import db
+import { doc, updateDoc } from "firebase/firestore"; // Import updateDoc
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
@@ -19,38 +21,46 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const router = useRouter();
 
- const handleLogin = async () => {
-  try {
-    setError("");
-    schema.parse({ email, password });
+  const handleLogin = async () => {
+    try {
+      setError("");
+      schema.parse({ email, password });
 
-    const result = await signInWithEmailAndPassword(auth, email, password);
+      const result = await signInWithEmailAndPassword(auth, email, password);
+      const user = result.user;
 
-    const token = await result.user.getIdToken();
+      // Update "updatedAt" on login
+      if (user) {
+        const userRef = doc(db, "users", user.uid);
+        await updateDoc(userRef, {
+          updatedAt: new Date(),
+        });
+      }
 
-    const res = await fetch("/api/sessionLogin", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ idToken: token }),
-    });
+      const token = await result.user.getIdToken();
 
-    if (!res.ok) {
-      const text = await res.text();
-      console.error("❌ Session login failed:", text);
-      throw new Error(`Session login failed: ${text}`);
+      const res = await fetch("/api/sessionLogin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idToken: token }),
+      });
+
+      if (!res.ok) {
+        const text = await res.text();
+        console.error("❌ Session login failed:", text);
+        throw new Error(`Session login failed: ${text}`);
+      }
+
+      router.push("/konvatest");
+    } catch (err: any) {
+      console.error("💥 Login error:", err);
+      if (err.name === "ZodError") {
+        setError(err.errors[0].message);
+      } else {
+        setError(err.message);
+      }
     }
-
-    router.push("/konvatest");
-  } catch (err: any) {
-    console.error("💥 Login error:", err);
-    if (err.name === "ZodError") {
-      setError(err.errors[0].message);
-    } else {
-      setError(err.message);
-    }
-  }
-};
-
+  };
 
   return (
     <main className="min-h-screen flex flex-col items-center justify-center px-4 space-y-6">

@@ -1,3 +1,4 @@
+// api/sessionLogin/route.ts (API route)
 import { auth } from "@/lib/firebaseAdmin";
 import { serialize } from "cookie";
 
@@ -8,7 +9,9 @@ export async function POST(req: Request) {
     if (!idToken) return new Response("Missing ID token", { status: 400 });
 
     const expiresIn = 60 * 60 * 24 * 5 * 1000;
-    const sessionCookie = await auth.createSessionCookie(idToken, { expiresIn });
+    const sessionCookie = await auth.createSessionCookie(idToken, {
+      expiresIn,
+    });
 
     const cookie = serialize("session", sessionCookie, {
       maxAge: expiresIn / 1000,
