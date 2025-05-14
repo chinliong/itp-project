@@ -1,23 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { z } from "zod";
 import { useRouter } from "next/navigation";
-import { createUserWithEmailAndPassword } from "firebase/auth";
-import { auth, db } from "@/lib/firebase";
-import { doc, setDoc } from "firebase/firestore";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-
-const schema = z.object({
-  email: z.string().email(),
-  password: z.string().min(6, "Password must be at least 6 characters"),
-  username: z
-    .string()
-    .min(3, "Username must be at least 3 characters")
-    .max(20, "Username cannot be longer than 20 characters"),
-});
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -29,25 +16,16 @@ export default function RegisterPage() {
   const [error, setError] = useState("");
 
   const handleRegister = async () => {
+    setError("");
     try {
-      setError("");
-      schema.parse({ email, password, username });
+      const res = await fetch("/api/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password, username }),
+      });
 
-      const userCredential = await createUserWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
-      const user = userCredential.user;
-
-      if (user) {
-        await setDoc(doc(db, "users", user.uid), {
-          email,
-          username,
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        });
-      }
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || data.message);
 
       toast({
         title: "🎉 Registration successful!",
@@ -55,21 +33,14 @@ export default function RegisterPage() {
         duration: 3000,
       });
 
-      // Optional: Reset form state
+      // Clear form and redirect
       setEmail("");
       setPassword("");
       setUsername("");
-
-      setTimeout(() => {
-        router.push("/login");
-      }, 2000);
+      setTimeout(() => router.push("/login"), 1500);
     } catch (err: any) {
       console.error("Registration error:", err);
-      if (err.name === "ZodError") {
-        setError(err.errors[0].message);
-      } else {
-        setError(err.message);
-      }
+      setError(err.message);
     }
   };
 
