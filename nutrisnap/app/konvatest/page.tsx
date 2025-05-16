@@ -1,29 +1,78 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, memo } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import React from "react";
 import LogoutButton from "@/components/LogoutButton";
+
 const KonvaCanvas = dynamic(
   async () => {
     const mod = await import("react-konva");
+
+    const Region = memo(
+      ({
+        region,
+        regionIdx,
+        mode,
+        selectedRegionIndex,
+        handleDragMove,
+        setSelectedRegionIndex,
+        getPolygonCenter,
+      }: any) => (
+        <>
+          <mod.Line
+            points={region.points.flatMap((p: any) => [p.x, p.y])}
+            fill={region.color}
+            stroke={selectedRegionIndex === regionIdx ? "yellow" : "black"}
+            strokeWidth={2}
+            closed
+            opacity={0.6}
+            onClick={(e: any) => {
+              e.cancelBubble = true;
+              setSelectedRegionIndex(regionIdx);
+            }}
+            onTouchStart={(e: any) => {
+              e.cancelBubble = true;
+              setSelectedRegionIndex(regionIdx);
+            }}
+          />
+          {mode === "edit" &&
+            region.points.map((point: any, pointIdx: number) => (
+              <mod.Circle
+                key={`handle-${regionIdx}-${pointIdx}`}
+                x={point.x}
+                y={point.y}
+                radius={5}
+                fill="white"
+                stroke="black"
+                strokeWidth={1}
+                draggable
+                onDragMove={(e: any) => handleDragMove(e, regionIdx, pointIdx)}
+                onClick={(e: any) => (e.cancelBubble = true)}
+                onTouchStart={(e: any) => (e.cancelBubble = true)}
+              />
+            ))}
+          <mod.Text
+            text={region.label}
+            fontSize={14}
+            fill="white"
+            {...getPolygonCenter(region.points)}
+          />
+        </>
+      )
+    );
+
     const KonvaCanvasComponent = () => {
-      const [regions, setRegions] = useState<
-        {
-          points: { x: number; y: number }[];
-          color: string;
-          label: string;
-        }[]
-      >([]);
-      const [currentPoints, setCurrentPoints] = useState<
-        { x: number; y: number }[]
-      >([]);
+      const [regions, setRegions] = useState<{
+        points: { x: number; y: number }[];
+        color: string;
+        label: string;
+      }[]>([]);
+      const [currentPoints, setCurrentPoints] = useState<{ x: number; y: number }[]>([]);
       const [imageObj, setImageObj] = useState<HTMLImageElement | null>(null);
       const [currentLabel, setCurrentLabel] = useState("");
       const [mode, setMode] = useState<"draw" | "edit">("draw");
-      const [selectedRegionIndex, setSelectedRegionIndex] =
-        useState<number | null>(null);
+      const [selectedRegionIndex, setSelectedRegionIndex] = useState<number | null>(null);
       const stageRef = useRef<any>(null);
 
       const handleStageClick = (e: any) => {
@@ -55,7 +104,7 @@ const KonvaCanvas = dynamic(
           setMode("edit");
           setSelectedRegionIndex(null);
         } else {
-          setSelectedRegionIndex(null); // If not drawing, also clear selection
+          setSelectedRegionIndex(null);
           setMode("draw");
         }
       };
@@ -77,16 +126,14 @@ const KonvaCanvas = dynamic(
 
       const handleDeleteRegion = () => {
         if (selectedRegionIndex !== null) {
-          setRegions((prev) =>
-            prev.filter((_, idx) => idx !== selectedRegionIndex)
-          );
+          setRegions((prev) => prev.filter((_, idx) => idx !== selectedRegionIndex));
           setSelectedRegionIndex(null);
         }
       };
 
       return (
         <>
-        <LogoutButton/>
+          <LogoutButton />
           <div className="mb-4 flex flex-col items-center gap-2">
             <input
               type="file"
@@ -112,17 +159,13 @@ const KonvaCanvas = dynamic(
                   setMode("draw");
                   setSelectedRegionIndex(null);
                 }}
-                className={`px-3 py-1 border rounded ${
-                  mode === "draw" ? "bg-blue-500 text-white" : "bg-white"
-                }`}
+                className={`px-3 py-1 border rounded ${mode === "draw" ? "bg-blue-500 text-white" : "bg-white"}`}
               >
                 Draw
               </button>
               <button
                 onClick={() => setMode("edit")}
-                className={`px-3 py-1 border rounded ${
-                  mode === "edit" ? "bg-purple-500 text-white" : "bg-white"
-                }`}
+                className={`px-3 py-1 border rounded ${mode === "edit" ? "bg-purple-500 text-white" : "bg-white"}`}
               >
                 Edit
               </button>
@@ -150,55 +193,27 @@ const KonvaCanvas = dynamic(
               handleStageClick(e);
               handleDrawPoint(e);
             }}
-            style={{ border: "1px solid #ccc", background: "white" }}
+            onTouchStart={(e) => {
+              handleStageClick(e);
+              handleDrawPoint(e);
+            }}
+            style={{ border: "1px solid #ccc", background: "white", touchAction: "none" }}
             ref={stageRef}
           >
             <mod.Layer>
               {imageObj && <mod.Image image={imageObj} width={650} height={500} />}
-
               {regions.map((region, regionIdx) => (
-                <React.Fragment key={`fragment-${regionIdx}`}>
-                  <mod.Line
-                    key={`region-${regionIdx}`}
-                    points={region.points.flatMap((p) => [p.x, p.y])}
-                    fill={region.color}
-                    stroke={
-                      selectedRegionIndex === regionIdx ? "yellow" : "black"
-                    }
-                    strokeWidth={2}
-                    closed
-                    opacity={0.6}
-                    onClick={(e) => {
-                      e.cancelBubble = true;
-                      setSelectedRegionIndex(regionIdx);
-                    }}
-                  />
-                  {mode === "edit" &&
-                    region.points.map((point, pointIdx) => (
-                      <mod.Circle
-                        key={`handle-${regionIdx}-${pointIdx}`}
-                        x={point.x}
-                        y={point.y}
-                        radius={5}
-                        fill="white"
-                        stroke="black"
-                        strokeWidth={1}
-                        draggable
-                        onDragMove={(e) =>
-                          handleDragMove(e, regionIdx, pointIdx)
-                        }
-                        onClick={(e) => (e.cancelBubble = true)}
-                      />
-                    ))}
-                  <mod.Text
-                    text={region.label}
-                    fontSize={14}
-                    fill="white"
-                    {...getPolygonCenter(region.points)}
-                  />
-                </React.Fragment>
+                <Region
+                  key={`region-${regionIdx}`}
+                  region={region}
+                  regionIdx={regionIdx}
+                  mode={mode}
+                  selectedRegionIndex={selectedRegionIndex}
+                  handleDragMove={handleDragMove}
+                  setSelectedRegionIndex={setSelectedRegionIndex}
+                  getPolygonCenter={getPolygonCenter}
+                />
               ))}
-
               {currentPoints.length > 1 && (
                 <mod.Line
                   points={currentPoints.flatMap((p) => [p.x, p.y])}
@@ -216,8 +231,7 @@ const KonvaCanvas = dynamic(
                 <strong>Region #{idx + 1}</strong>
                 <p>Label: {region.label}</p>
                 <p>
-                  Color:{" "}
-                  <span style={{ color: region.color }}>{region.color}</span>
+                  Color: <span style={{ color: region.color }}>{region.color}</span>
                 </p>
               </div>
             ))}
@@ -225,6 +239,7 @@ const KonvaCanvas = dynamic(
         </>
       );
     };
+
     KonvaCanvasComponent.displayName = "KonvaCanvasComponent";
     return KonvaCanvasComponent;
   },
