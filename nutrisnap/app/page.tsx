@@ -8,7 +8,6 @@ import { auth, db } from "@/lib/firebase";                // ← our initialized
 import { signInAnonymously } from "firebase/auth";
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
-
 export default function Home() {
   const router = useRouter();
   const [loadingGuest, setLoadingGuest] = useState(false);
