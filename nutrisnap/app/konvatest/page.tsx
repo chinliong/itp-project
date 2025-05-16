@@ -61,6 +61,8 @@ const KonvaCanvas = dynamic(
         </>
       )
     );
+    Region.displayName = "Region";
+
 
     const KonvaCanvasComponent = () => {
       const [regions, setRegions] = useState<{
