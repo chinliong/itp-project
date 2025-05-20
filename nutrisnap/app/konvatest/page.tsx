@@ -138,7 +138,7 @@ const KonvaCanvas = dynamic(
         <>
           <LogoutButton />
           <div className="mb-4 flex flex-col items-center gap-2">
-            <input
+           <input
               type="file"
               accept="image/*"
               onChange={(e) => {
@@ -150,26 +150,29 @@ const KonvaCanvas = dynamic(
                 img.src = url;
 
                 img.onload = () => {
-                  setImageObj(img); // show the image
-
-                  // Resize the image to 640x... for SAM
                   const MAX_DIM = 640;
                   const scale = MAX_DIM / Math.max(img.width, img.height);
                   const cw = Math.round(img.width * scale);
                   const ch = Math.round(img.height * scale);
+                  setCanvasSize({ width: cw, height: ch }); 
 
                   const canvas = document.createElement("canvas");
                   canvas.width = cw;
                   canvas.height = ch;
                   const ctx = canvas.getContext("2d")!;
                   ctx.drawImage(img, 0, 0, cw, ch);
-                  setImageObj(img); 
+
+                  const previewImg = new window.Image();
+                  previewImg.src = canvas.toDataURL("image/jpeg", 0.9);
+                  previewImg.onload = () => setImageObj(previewImg); 
+
                   canvas.toBlob((blob) => {
                     if (!blob) return;
 
                     const form = new FormData();
                     form.append("image_file", blob, file.name);
-
+                    
+                    // POST SAM
                     fetch("https://yugosaito4--sam-fastapi-serve.modal.run/segment", {
                       method: "POST",
                       body: form,
