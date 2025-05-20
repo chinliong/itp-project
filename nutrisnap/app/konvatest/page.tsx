@@ -76,6 +76,7 @@ const KonvaCanvas = dynamic(
       const [mode, setMode] = useState<"draw" | "edit">("draw");
       const [selectedRegionIndex, setSelectedRegionIndex] = useState<number | null>(null);
       const stageRef = useRef<any>(null);
+      const [canvasSize, setCanvasSize] = useState({ width: 640, height: 640 });
 
       const handleStageClick = (e: any) => {
         const clickedOnEmpty = e.target === e.target.getStage();
@@ -162,7 +163,7 @@ const KonvaCanvas = dynamic(
                   canvas.height = ch;
                   const ctx = canvas.getContext("2d")!;
                   ctx.drawImage(img, 0, 0, cw, ch);
-
+                  setImageObj(img); 
                   canvas.toBlob((blob) => {
                     if (!blob) return;
 
@@ -236,8 +237,8 @@ const KonvaCanvas = dynamic(
           </div>
 
           <mod.Stage
-            width={650}
-            height={500}
+            width={canvasSize.width}
+            height={canvasSize.height}
             onMouseDown={(e) => {
               handleStageClick(e);
               handleDrawPoint(e);
@@ -246,11 +247,21 @@ const KonvaCanvas = dynamic(
               handleStageClick(e);
               handleDrawPoint(e);
             }}
-            style={{ border: "1px solid #ccc", background: "white", touchAction: "none" }}
+            style={{
+              border: "1px solid #ccc",
+              background: "white",
+              touchAction: "none",
+            }}
             ref={stageRef}
           >
             <mod.Layer>
-              {imageObj && <mod.Image image={imageObj} width={650} height={500} />}
+              {imageObj && (
+                <mod.Image
+                  image={imageObj}
+                  width={canvasSize.width}
+                  height={canvasSize.height}
+                />
+              )}
               {regions.map((region, regionIdx) => (
                 <Region
                   key={`region-${regionIdx}`}
