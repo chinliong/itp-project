@@ -143,9 +143,56 @@ const KonvaCanvas = dynamic(
               onChange={(e) => {
                 const file = e.target.files?.[0];
                 if (!file) return;
+
                 const img = new window.Image();
-                img.onload = () => setImageObj(img);
-                img.src = URL.createObjectURL(file);
+                const url = URL.createObjectURL(file);
+                img.src = url;
+
+                img.onload = () => {
+                  setImageObj(img); // show the image
+
+                  // Resize the image to 640x... for SAM
+                  const MAX_DIM = 640;
+                  const scale = MAX_DIM / Math.max(img.width, img.height);
+                  const cw = Math.round(img.width * scale);
+                  const ch = Math.round(img.height * scale);
+
+                  const canvas = document.createElement("canvas");
+                  canvas.width = cw;
+                  canvas.height = ch;
+                  const ctx = canvas.getContext("2d")!;
+                  ctx.drawImage(img, 0, 0, cw, ch);
+
+                  canvas.toBlob((blob) => {
+                    if (!blob) return;
+
+                    const form = new FormData();
+                    form.append("image_file", blob, file.name);
+
+                    fetch("https://yugosaito4--sam-fastapi-serve.modal.run/segment", {
+                      method: "POST",
+                      body: form,
+                    })
+                      .then((res) => res.json())
+                      .then((data) => {
+                        if (!Array.isArray(data.polygons)) {
+                          console.error("Unexpected SAM response:", data);
+                          return;
+                        }
+
+                        const autoRegions = data.polygons.map((poly: any) => ({
+                          points: poly.polygon,
+                          label: "",
+                          color: getRandomColor(),
+                        }));
+
+                        setRegions(autoRegions);
+                        setMode("edit");
+                        setSelectedRegionIndex(null);
+                      })
+                      .catch((err) => console.error("SAM segmentation error:", err));
+                  }, "image/jpeg", 0.9);
+                };
               }}
             />
             <input
