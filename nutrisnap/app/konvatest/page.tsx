@@ -240,7 +240,7 @@ const KonvaCanvas = dynamic(
               if (!prev) {
                 return {
                   points: [pos],
-                  color: getRandomColor(),
+                  color: getDistinctColor(),
                 };
               }
               return {
@@ -277,12 +277,19 @@ const KonvaCanvas = dynamic(
 
       const handleDeleteRegion = () => {
         if (selectedRegionIndex !== null) {
+          // Get the color before deleting the region
+          const colorToRemove = regions[selectedRegionIndex].color;
+          
           setRegions((prev) => {
             const updated = prev.filter(
               (_, idx) => idx !== selectedRegionIndex
             );
             return [...updated]; // make sure a new array is returned
           });
+          
+          // Remove this color from the usedColors set so it can be reused
+          usedColors.delete(colorToRemove);
+          
           setSelectedRegionIndex(null);
           setCurrentLabel(""); // clear label input
           setIsEditingVertices(false);
@@ -363,7 +370,7 @@ const KonvaCanvas = dynamic(
                   const autoRegions = data.polygons.map((poly: any) => ({
                     points: poly.polygon,
                     label: "",
-                    color: getRandomColor(),
+                    color: getDistinctColor(),
                   }));
 
                   setRegions(autoRegions);
@@ -675,7 +682,7 @@ const KonvaCanvas = dynamic(
                             >
                               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
-                              </svg>
+                            </svg>
                               Edit Vertices
                             </Button>
                           )}
@@ -929,9 +936,70 @@ const KonvaCanvas = dynamic(
   { ssr: false }
 );
 
-const getRandomColor = () => {
-  const colors = ["red", "green", "blue", "orange", "purple"];
-  return colors[Math.floor(Math.random() * colors.length)];
+// Track which colors have been used
+const usedColors = new Set();
+
+const getDistinctColor = () => {
+  // Expanded color palette with 30 highly distinct colors
+  const colors = [
+    // Vibrant primary colors
+    "#FF0000", // pure red
+    "#00FF00", // pure green
+    "#0000FF", // pure blue
+    
+    // Secondary colors
+    "#FFFF00", // yellow
+    "#00FFFF", // cyan
+    "#FF00FF", // magenta
+    
+    // Tertiary colors
+    "#FF8000", // orange
+    "#80FF00", // chartreuse
+    "#00FF80", // spring green
+    "#0080FF", // azure
+    "#8000FF", // violet
+    "#FF0080", // rose
+    
+    // Dark variants
+    "#800000", // dark red
+    "#008000", // dark green
+    "#000080", // navy blue
+    "#808000", // olive
+    "#008080", // teal
+    "#800080", // purple
+    
+    // Light variants
+    "#FFC0C0", // light red
+    "#C0FFC0", // light green
+    "#C0C0FF", // light blue
+    
+    // Unique hues
+    "#A52A2A", // brown
+    "#FFA500", // orange
+    "#FFC0CB", // pink
+    "#40E0D0", // turquoise
+    "#ADFF2F", // green yellow
+    "#FA8072", // salmon
+    "#9370DB", // medium purple
+    "#F0E68C", // khaki
+    "#E6E6FA"  // lavender
+  ];
+  
+  // First try to find an unused color
+  const availableColors = colors.filter(color => !usedColors.has(color));
+  
+  if (availableColors.length > 0) {
+    // If we have unused colors, pick one randomly
+    const selectedColor = availableColors[Math.floor(Math.random() * availableColors.length)];
+    usedColors.add(selectedColor);
+    return selectedColor;
+  } else {
+    // If all colors are used, reset and start over
+    usedColors.clear();
+    const selectedColor = colors[Math.floor(Math.random() * colors.length)];
+    usedColors.add(selectedColor);
+    return selectedColor;
+  }
 };
 
 export default function DrawingPage() {
