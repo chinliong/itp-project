@@ -20,6 +20,8 @@
 
 @layer base {
   :root {
+    --primary: 0 0% 0%;            
+    --primary-foreground: 0 0% 100%; 
     --background: 0 0% 100%;
     --foreground: 0 0% 3.9%;
     --card: 0 0% 100%;

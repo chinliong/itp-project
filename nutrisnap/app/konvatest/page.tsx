@@ -4,10 +4,14 @@ import { useRef, useState, memo, useEffect } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import LogoutButton from "@/components/LogoutButton";
+import { Button } from "@/components/ui/Button";
+
 
 const KonvaCanvas = dynamic(
   async () => {
     const mod = await import("react-konva");
+ 
+
 
     const Region = memo(
       ({
@@ -35,13 +39,21 @@ const KonvaCanvas = dynamic(
               // If in vertex editing mode, clicking on the edge adds a vertex
               if (isEditingVertices && selectedRegionIndex === regionIdx) {
                 handleEdgeClick(e, regionIdx);
-              }
-            }}
-            onTouchStart={(e: any) => {
+                }
+              }}
+              onTap={(e: any) => {
               e.cancelBubble = true;
               setSelectedRegionIndex(regionIdx);
-            }}
-          />
+
+              if (isEditingVertices && selectedRegionIndex === regionIdx) {
+                handleEdgeClick(e, regionIdx); 
+                }
+              }}
+              onTouchStart={(e: any) => {
+                e.cancelBubble = true;
+                setSelectedRegionIndex(regionIdx);
+              }}
+            />
           {selectedRegionIndex === regionIdx &&
             region.points.map((point: any, pointIdx: number) => (
               <mod.Circle
@@ -75,6 +87,8 @@ const KonvaCanvas = dynamic(
         "upload" | "processing" | "segmenting" | "labeling"
       >("upload");
       const [dishName, setDishName] = useState("");
+      const [dishNameConfirmed, setDishNameConfirmed] = useState(false);
+
 
       // Canvas states
       const [regions, setRegions] = useState<
@@ -176,6 +190,8 @@ const KonvaCanvas = dynamic(
         }
       };
 
+      
+
       // Helper function to calculate distance from point to line segment
       const distToSegment = (p: {x: number, y: number}, v: {x: number, y: number}, w: {x: number, y: number}) => {
         const l2 = dist2(v, w);
@@ -256,13 +272,16 @@ const KonvaCanvas = dynamic(
 
       const handleDeleteRegion = () => {
         if (selectedRegionIndex !== null) {
-          setRegions((prev) =>
-            prev.filter((_, idx) => idx !== selectedRegionIndex)
-          );
+          setRegions(prev => {
+            const updated = prev.filter((_, idx) => idx !== selectedRegionIndex);
+            return [...updated]; // make sure a new array is returned
+          });
           setSelectedRegionIndex(null);
+          setCurrentLabel(""); // clear label input
           setIsEditingVertices(false);
         }
       };
+
 
       const handleCompletePolygon = () => {
         if (currentRegion && currentRegion.points.length >= 3 && currentLabel) {
@@ -285,7 +304,7 @@ const KonvaCanvas = dynamic(
 
       const handleUploadImage = (e: any) => {
         const file = e.target.files?.[0];
-        if (!file || !dishName.trim()) return;
+        if (!file) return;
 
         setStep("processing");
         setIsLoading(true);
@@ -362,25 +381,15 @@ const KonvaCanvas = dynamic(
             return (
               <div className="flex flex-col items-center gap-4 w-full max-w-md">
                 <h2 className="text-xl font-bold">
-                  Step 1: Enter Dish Name & Upload Image
+                  Step 1: Upload Image & Enter Dish Name
                 </h2>
-                <input
-                  type="text"
-                  placeholder="Enter dish name"
-                  value={dishName}
-                  onChange={(e) => setDishName(e.target.value)}
-                  className="border p-2 rounded w-full"
-                />
                 <input
                   type="file"
                   accept="image/*"
                   onChange={handleUploadImage}
-                  disabled={!dishName.trim()}
                   className="w-full"
                 />
-                {!dishName.trim() && (
-                  <p className="text-red-500">Please enter a dish name first</p>
-                )}
+
               </div>
             );
 
@@ -397,13 +406,45 @@ const KonvaCanvas = dynamic(
           case "labeling":
             return (
               <div className="flex flex-col items-center w-full">
-                <h2 className="text-xl font-bold mb-2">Dish: {dishName}</h2>
+              <div className="mb-4 w-full max-w-md">
+                  {!dishNameConfirmed ? (
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        placeholder="Enter dish name"
+                        value={dishName}
+                        onChange={(e) => setDishName(e.target.value)}
+                        className="border p-2 rounded flex-grow"
+                      />
+                      <Button
+                        onClick={() => {
+                          if (dishName.trim()) setDishNameConfirmed(true);
+                        }}
+                        className="text-white px-3 py-2 rounded"
+                        disabled={!dishName.trim()}
+                      >
+                        Confirm
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="flex justify-between items-center">
+                      <h2 className="text-xl font-bold">Dish: {dishName}</h2>
+                      <Button
+                        onClick={() => setDishNameConfirmed(false)}
+                        className="text-sm text-white"
+                      >
+                        Edit
+                      </Button>
+                    </div>
+                  )}
+                </div>
+
 
                 {step === "segmenting" && (
                   <div className="mb-4 flex flex-col items-center gap-2 w-full max-w-md">
                     {isDrawingMode ? (
                       <>
-                        <div className="bg-blue-100 p-2 rounded w-full text-center mb-2">
+                        <div className="p-2 rounded w-full text-center mb-2">
                           <p className="font-medium">
                             Drawing Mode: Click on the image to add points
                           </p>
@@ -419,10 +460,10 @@ const KonvaCanvas = dynamic(
 
                         {/* Drawing controls */}
                         <div className="flex flex-col gap-2 w-full">
-                          {/* First show Done button for completing the polygon drawing */}
+                          {/* First show Done Button for completing the polygon drawing */}
                           {currentRegion &&
                             currentRegion.points.length >= 3 && (
-                              <button
+                              <Button
                                 onClick={() => {
                                   if (
                                     currentRegion &&
@@ -435,10 +476,10 @@ const KonvaCanvas = dynamic(
                                     });
                                   }
                                 }}
-                                className="px-3 py-2 rounded bg-green-600 text-white font-bold"
+                                className="px-3 py-2 rounded text-white font-bold"
                               >
                                 Done Drawing ✓
-                              </button>
+                              </Button>
                             )}
 
                           {/* Show labeling input after polygon is marked as complete */}
@@ -458,7 +499,7 @@ const KonvaCanvas = dynamic(
                                   className="border p-2 rounded flex-grow"
                                   autoFocus
                                 />
-                                <button
+                                <Button
                                   onClick={handleCompletePolygon}
                                   disabled={!currentLabel}
                                   className={`px-3 py-2 rounded ${
@@ -468,24 +509,24 @@ const KonvaCanvas = dynamic(
                                   }`}
                                 >
                                   Save Region
-                                </button>
+                                </Button>
                               </div>
                             </div>
                           )}
 
                           <div className="flex gap-2 w-full mt-2">
-                            <button
+                            <Button
                               onClick={cancelDrawing}
-                              className="px-3 py-2 rounded bg-red-500 text-white"
+                              className="px-3 py-2 rounded text-white"
                             >
                               Cancel
-                            </button>
+                            </Button>
                           </div>
                         </div>
                       </>
                     ) : isEditingVertices ? (
                       <>
-                        <div className="bg-yellow-100 p-2 rounded w-full text-center mb-2">
+                        <div className="p-2 rounded w-full text-center mb-2">
                           <p className="font-medium">
                             Vertex Editing Mode: Click on polygon edges to add vertices
                           </p>
@@ -494,18 +535,18 @@ const KonvaCanvas = dynamic(
                           </p>
                         </div>
                         <div className="flex gap-2 w-full">
-                          <button
+                          <Button
                             onClick={stopEditingVertices}
-                            className="px-3 py-2 rounded bg-blue-500 text-white"
+                            className="px-3 py-2 rounded  text-white"
                           >
                             Done Editing
-                          </button>
-                          <button
+                          </Button>
+                          <Button
                             onClick={handleDeleteRegion}
-                            className="px-3 py-2 rounded bg-red-600 text-white"
+                            className="px-3 py-2 rounded text-white"
                           >
                             Delete Region
-                          </button>
+                          </Button>
                         </div>
                       </>
                     ) : (
@@ -514,33 +555,33 @@ const KonvaCanvas = dynamic(
                           Select a region to edit, or add a new polygon.
                         </p>
                         <div className="flex flex-wrap gap-2 w-full">
-                          <button
+                          <Button
                             onClick={startNewPolygon}
-                            className="px-3 py-2 rounded bg-green-500 text-white"
+                            className="px-3 py-2 rounded text-white"
                           >
                             Add New Polygon
-                          </button>
+                          </Button>
                           {selectedRegionIndex !== null && (
-                            <button
+                            <Button
                               onClick={startEditingVertices}
-                              className="px-3 py-2 rounded bg-yellow-500 text-white"
+                              className="px-3 py-2 rounded text-white"
                             >
                               Add Vertices
-                            </button>
+                            </Button>
                           )}
-                          <button
+                          <Button
                             onClick={() => setStep("labeling")}
-                            className="px-3 py-2 rounded bg-blue-500 text-white"
+                            className="px-3 py-2 rounded text-white"
                           >
                             Finish Segmenting
-                          </button>
+                          </Button>
                           {selectedRegionIndex !== null && (
-                            <button
+                            <Button
                               onClick={handleDeleteRegion}
-                              className="px-3 py-2 rounded bg-red-600 text-white"
+                              className="px-3 py-2 rounded text-white"
                             >
                               Delete Region
-                            </button>
+                            </Button>
                           )}
                         </div>
                       </>
@@ -561,7 +602,7 @@ const KonvaCanvas = dynamic(
                         onChange={(e) => setCurrentLabel(e.target.value)}
                         className="border p-2 rounded flex-grow"
                       />
-                      <button
+                      <Button
                         onClick={() => {
                           if (selectedRegionIndex !== null && currentLabel) {
                             setRegions((prev) => {
@@ -580,15 +621,21 @@ const KonvaCanvas = dynamic(
                         }`}
                       >
                         Label Region
-                      </button>
+                      </Button>
                     </div>
+                    <Button
+                      onClick={() => setStep("segmenting")}
+                      className="px-3 py-2 rounded text-white"
+                    >
+                      Edit Segmentations
+                    </Button>
                     {selectedRegionIndex !== null && (
-                      <button
+                      <Button
                         onClick={handleDeleteRegion}
-                        className="px-3 py-2 rounded bg-red-600 text-white"
+                        className="px-3 py-2 rounded text-white"
                       >
                         Delete Region
-                      </button>
+                      </Button>
                     )}
                   </div>
                 )}
@@ -598,11 +645,10 @@ const KonvaCanvas = dynamic(
                   width={canvasSize.width}
                   height={canvasSize.height}
                   onClick={handleStageClick}
-                  onTap={handleStageClick}
                   style={{
                     border: "1px solid #ccc",
                     background: "white",
-                    touchAction: "none",
+                    touchAction: isDrawingMode || isEditingVertices ? "none" : "auto",
                     cursor: isDrawingMode ? "crosshair" : 
                            isEditingVertices ? "cell" : "default",
                   }}
@@ -718,7 +764,6 @@ const KonvaCanvas = dynamic(
 
       return (
         <>
-          <LogoutButton />
           {renderStepContent()}
         </>
       );
@@ -741,12 +786,7 @@ export default function DrawingPage() {
   return (
     <main className="min-h-screen flex flex-col items-center justify-center p-4">
       <div className="mb-4 w-full max-w-2xl flex justify-start">
-        <button
-          onClick={() => router.push("/")}
-          className="px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded"
-        >
-          ← Back
-        </button>
+        <LogoutButton />
       </div>
       <KonvaCanvas />
     </main>

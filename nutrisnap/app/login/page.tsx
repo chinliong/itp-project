@@ -4,7 +4,7 @@ import { useState } from "react";
 import { z } from "zod";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/Button";
 import { Loader2 } from "lucide-react";
 
 const schema = z.object({
@@ -86,12 +86,12 @@ export default function LoginPage() {
 
       <p className="text-sm text-muted-foreground text-center">
         Don’t have an account?{" "}
-        <button
+        <Button
           onClick={() => router.push("/register")}
-          className="text-blue-600 underline"
+          className=""
         >
           Register here
-        </button>
+        </Button>
       </p>
     </main>
   );

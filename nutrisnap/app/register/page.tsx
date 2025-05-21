@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/Button";
 import { useToast } from "@/hooks/use-toast";
 
 export default function RegisterPage() {
@@ -79,13 +79,11 @@ export default function RegisterPage() {
 
       <p className="text-sm text-muted-foreground text-center">
         Already have an account?{" "}
-        <button
-          type="button"
+        <Button
           onClick={() => router.push("/login")}
-          className="text-blue-600 underline"
         >
           Login here
-        </button>
+        </Button>
       </p>
     </main>
   );

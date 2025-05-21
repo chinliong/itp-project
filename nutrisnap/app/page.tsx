@@ -7,7 +7,7 @@ import Link from "next/link";
 import { auth, db } from "@/lib/firebase";                // ← our initialized SDK
 import { signInAnonymously } from "firebase/auth";
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/Button";
 export default function Home() {
   const router = useRouter();
   const [loadingGuest, setLoadingGuest] = useState(false);
