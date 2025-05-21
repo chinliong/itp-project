@@ -627,7 +627,7 @@ const KonvaCanvas = dynamic(
                             </p>
                           </div>
                           <p className="text-sm text-purple-700">
-                            Click on the polygon edges to add new vertices
+                            Click on the polygon region to add new vertices
                           </p>
                         </div>
                         <div className="flex gap-3 w-full">
