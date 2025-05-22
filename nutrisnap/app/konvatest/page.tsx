@@ -327,11 +327,16 @@ const KonvaCanvas = dynamic(
         img.src = url;
 
         img.onload = () => {
-          const MAX_DIM = 640;
-          const scale = MAX_DIM / Math.max(img.width, img.height);
+          const screenWidth = window.innerWidth;
+          const safeMargin = 32; // e.g., 16px padding on each side
+          const maxAllowedWidth = Math.min(640, screenWidth - safeMargin);
+
+          const scale = maxAllowedWidth / Math.max(img.width, img.height);
           const cw = Math.round(img.width * scale);
           const ch = Math.round(img.height * scale);
+
           setCanvasSize({ width: cw, height: ch });
+
 
           const canvas = document.createElement("canvas");
           canvas.width = cw;
