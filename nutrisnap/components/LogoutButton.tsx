@@ -1,7 +1,7 @@
 "use client";
 
 import { logout } from "@/lib/logout";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 
 
