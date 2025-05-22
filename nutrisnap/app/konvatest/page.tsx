@@ -29,16 +29,45 @@ const singaporeDishes = [
 ];
 
 const commonIngredients = [
-  "Chicken", "Beef", "Pork", "Fish", "Shrimp", "Tofu", "Egg",
-  "Rice", "Noodles", "Bread", "Pasta",
-  "Carrot", "Broccoli", "Spinach", "Onion", "Garlic", "Tomato", "Potato",
-  "Bell Pepper", "Mushroom", "Cabbage", "Lettuce", "Cucumber",
-  "Apple", "Banana", "Orange",
-  "Cheese", "Milk", "Yogurt",
-  "Soy Sauce", "Chilli", "Pepper", "Salt", "Sugar", "Oil", "Vinegar",
-  "Herbs", "Spices",
+  "Chicken",
+  "Beef",
+  "Pork",
+  "Fish",
+  "Shrimp",
+  "Tofu",
+  "Egg",
+  "Rice",
+  "Noodles",
+  "Bread",
+  "Pasta",
+  "Carrot",
+  "Broccoli",
+  "Spinach",
+  "Onion",
+  "Garlic",
+  "Tomato",
+  "Potato",
+  "Bell Pepper",
+  "Mushroom",
+  "Cabbage",
+  "Lettuce",
+  "Cucumber",
+  "Apple",
+  "Banana",
+  "Orange",
+  "Cheese",
+  "Milk",
+  "Yogurt",
+  "Soy Sauce",
+  "Chilli",
+  "Pepper",
+  "Salt",
+  "Sugar",
+  "Oil",
+  "Vinegar",
+  "Herbs",
+  "Spices",
 ];
-
 
 const KonvaCanvas = dynamic(
   async () => {
@@ -63,6 +92,7 @@ const KonvaCanvas = dynamic(
             strokeWidth={2}
             closed
             opacity={0.6}
+            hitStrokeWidth={20} // Add larger hit area for touch
             onClick={(e: any) => {
               e.cancelBubble = true;
               setSelectedRegionIndex(regionIdx);
@@ -72,6 +102,7 @@ const KonvaCanvas = dynamic(
             }}
             onTap={(e: any) => {
               e.cancelBubble = true;
+              e.evt?.preventDefault?.(); // Prevent default touch behavior
               setSelectedRegionIndex(regionIdx);
               if (isEditingVertices && selectedRegionIndex === regionIdx) {
                 handleEdgeClick(e, regionIdx);
@@ -79,7 +110,12 @@ const KonvaCanvas = dynamic(
             }}
             onTouchStart={(e: any) => {
               e.cancelBubble = true;
+              e.evt?.preventDefault?.(); // Prevent default touch behavior
               setSelectedRegionIndex(regionIdx);
+            }}
+            onTouchEnd={(e: any) => {
+              e.cancelBubble = true;
+              e.evt?.preventDefault?.(); // Prevent scrolling/zooming
             }}
           />
           {selectedRegionIndex === regionIdx &&
@@ -88,20 +124,36 @@ const KonvaCanvas = dynamic(
                 key={`handle-${regionIdx}-${pointIdx}`}
                 x={point.x}
                 y={point.y}
-                radius={5}
+                radius={8} // Increase radius for better touch target
                 fill="white"
                 stroke="black"
-                strokeWidth={1}
+                strokeWidth={2}
                 draggable
+                hitStrokeWidth={16} // Add larger hit area for touch
                 onDragMove={(e: any) => handleDragMove(e, regionIdx, pointIdx)}
-                onClick={(e: any) => (e.cancelBubble = true)}
-                onTouchStart={(e: any) => (e.cancelBubble = true)}
+                onClick={(e: any) => {
+                  e.cancelBubble = true;
+                  e.evt?.preventDefault?.();
+                }}
+                onTap={(e: any) => {
+                  e.cancelBubble = true;
+                  e.evt?.preventDefault?.();
+                }}
+                onTouchStart={(e: any) => {
+                  e.cancelBubble = true;
+                  e.evt?.preventDefault?.();
+                }}
+                onTouchEnd={(e: any) => {
+                  e.cancelBubble = true;
+                  e.evt?.preventDefault?.();
+                }}
               />
             ))}
           <mod.Text
             text={region.label || "Unlabeled"}
             fontSize={14}
             fill="white"
+            listening={false} // Make text non-interactive to avoid conflicts
             {...getPolygonCenter(region.points)}
           />
         </>
@@ -117,11 +169,9 @@ const KonvaCanvas = dynamic(
       const [dishName, setDishName] = useState("");
       const [dishNameConfirmed, setDishNameConfirmed] = useState(false);
       // State for dish search suggestions
-      const [
-        currentDishSuggestions,
-        setCurrentDishSuggestions,
-      ] = useState<string[]>([]);
-
+      const [currentDishSuggestions, setCurrentDishSuggestions] = useState<
+        string[]
+      >([]);
 
       // Canvas states
       const [regions, setRegions] = useState<
@@ -138,10 +188,8 @@ const KonvaCanvas = dynamic(
       } | null>(null);
       const [imageObj, setImageObj] = useState<HTMLImageElement | null>(null);
       const [currentLabel, setCurrentLabel] = useState("");
-      const [
-        currentIngredientSuggestions,
-        setCurrentIngredientSuggestions,
-      ] = useState<string[]>([]);
+      const [currentIngredientSuggestions, setCurrentIngredientSuggestions] =
+        useState<string[]>([]);
       const [selectedRegionIndex, setSelectedRegionIndex] = useState<
         number | null
       >(null);
@@ -164,7 +212,7 @@ const KonvaCanvas = dynamic(
         setIsDrawingMode(true);
         setIsEditingVertices(false);
         setSelectedRegionIndex(null);
-        
+
         // Force stage to update its pointer events
         if (stageRef.current) {
           stageRef.current.getStage().listening(true);
@@ -245,13 +293,19 @@ const KonvaCanvas = dynamic(
       };
 
       const handleStageClick = (e: any) => {
-        e.cancelBubble = true; // Stop event propagation on all clicks/taps
-        
+        e.cancelBubble = true;
+
+        // Prevent default touch behaviors
+        if (e.evt) {
+          e.evt.preventDefault();
+          e.evt.stopPropagation();
+        }
+
         const stage = e.target.getStage();
         const pos = stage.getPointerPosition();
-        
+
         if (!pos) return;
-        
+
         if (step === "segmenting") {
           if (isDrawingMode) {
             setCurrentRegion((prev) => {
@@ -460,8 +514,8 @@ const KonvaCanvas = dynamic(
                   {!dishNameConfirmed ? (
                     <div className="flex flex-col gap-2">
                       <label className="text-sm font-medium text-gray-600">
-  What&apos;s the name of this dish?
-</label>
+                        What&apos;s the name of this dish?
+                      </label>
                       <div className="flex gap-2 items-start">
                         <Command className="flex-grow">
                           <CommandInput
@@ -540,9 +594,7 @@ const KonvaCanvas = dynamic(
                     >
                       <div
                         className={`w-8 h-8 rounded-full flex items-center justify-center mr-2 ${
-                          step === "segmenting"
-                            ? "bg-blue-100"
-                            : "bg-gray-100"
+                          step === "segmenting" ? "bg-blue-100" : "bg-gray-100"
                         }`}
                       >
                         1
@@ -670,8 +722,7 @@ const KonvaCanvas = dynamic(
                                     autoFocus
                                   />
                                   {currentLabel.trim() &&
-                                    currentIngredientSuggestions.length >
-                                      0 && (
+                                    currentIngredientSuggestions.length > 0 && (
                                       <CommandList>
                                         <CommandEmpty>
                                           No results found.
@@ -800,12 +851,12 @@ const KonvaCanvas = dynamic(
                             1. Select a region to edit or add a new one
                           </p>
                           <p className="text-sm text-gray-600">
-  2. Use &quot;Add Vertices&quot; to fine-tune shapes
-</p>
-                         <p className="text-sm text-gray-600">
-  3. When finished, click &quot;Finish Segment&quot; to label
-  ingredients
-</p>
+                            2. Use &quot;Add Vertices&quot; to fine-tune shapes
+                          </p>
+                          <p className="text-sm text-gray-600">
+                            3. When finished, click &quot;Finish Segment&quot;
+                            to label ingredients
+                          </p>
                         </div>
                         <div className="grid grid-cols-2 gap-3 w-full sm:grid-cols-2">
                           <Button
@@ -887,11 +938,11 @@ const KonvaCanvas = dynamic(
                                   strokeLinejoin="round"
                                   strokeWidth="2"
                                   d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                              ></path>
-                            </svg>
-                            Delete Region
-                          </Button>
-                        )}
+                                ></path>
+                              </svg>
+                              Delete Region
+                            </Button>
+                          )}
                         </div>
                       </>
                     )}
@@ -920,8 +971,8 @@ const KonvaCanvas = dynamic(
                         Labeling Mode
                       </h3>
                       <p className="text-sm text-green-700">
-                        Select a region in the image, then enter a name for
-                        that ingredient
+                        Select a region in the image, then enter a name for that
+                        ingredient
                       </p>
                     </div>
                     <div className="flex flex-col w-full gap-4">
@@ -987,12 +1038,10 @@ const KonvaCanvas = dynamic(
                             }
                           }}
                           disabled={
-                            selectedRegionIndex === null ||
-                            !currentLabel.trim()
+                            selectedRegionIndex === null || !currentLabel.trim()
                           }
                           className={`px-4 py-3 rounded-lg transition-colors ${
-                            selectedRegionIndex === null ||
-                            !currentLabel.trim()
+                            selectedRegionIndex === null || !currentLabel.trim()
                               ? "bg-gray-300 text-gray-500"
                               : "bg-green-600 hover:bg-green-700 text-white"
                           } flex items-center gap-2`}
@@ -1067,15 +1116,32 @@ const KonvaCanvas = dynamic(
                     width={canvasSize.width}
                     height={canvasSize.height}
                     onClick={handleStageClick}
-                    onTap={handleStageClick}  // Add this line for touch events
+                    onTap={handleStageClick}
+                    onTouchStart={(e: any) => {
+                      // Prevent default touch behaviors like scrolling/zooming
+                      if (isDrawingMode || isEditingVertices) {
+                        e.evt?.preventDefault?.();
+                      }
+                    }}
+                    onTouchEnd={(e: any) => {
+                      // Prevent default touch behaviors
+                      if (isDrawingMode || isEditingVertices) {
+                        e.evt?.preventDefault?.();
+                      }
+                    }}
                     style={{
                       touchAction:
-                        isDrawingMode || isEditingVertices ? "none" : "auto",
+                        isDrawingMode || isEditingVertices
+                          ? "none"
+                          : "manipulation", // Better touch handling
                       cursor: isDrawingMode
                         ? "crosshair"
                         : isEditingVertices
                         ? "cell"
                         : "default",
+                      userSelect: "none", // Prevent text selection on touch
+                      WebkitUserSelect: "none", // Safari
+                      WebkitTouchCallout: "none", // Prevent callout on iOS
                     }}
                     ref={stageRef}
                   >
@@ -1234,11 +1300,36 @@ const KonvaCanvas = dynamic(
 const usedColors = new Set();
 const getDistinctColor = () => {
   const colors = [
-    "#FF0000", "#00FF00", "#0000FF", "#FFFF00", "#00FFFF", "#FF00FF",
-    "#FF8000", "#80FF00", "#00FF80", "#0080FF", "#8000FF", "#FF0080",
-    "#800000", "#008000", "#000080", "#808000", "#008080", "#800080",
-    "#FFC0C0", "#C0FFC0", "#C0C0FF", "#A52A2A", "#FFA500", "#FFC0CB",
-    "#40E0D0", "#ADFF2F", "#FA8072", "#9370DB", "#F0E68C", "#E6E6FA",
+    "#FF0000",
+    "#00FF00",
+    "#0000FF",
+    "#FFFF00",
+    "#00FFFF",
+    "#FF00FF",
+    "#FF8000",
+    "#80FF00",
+    "#00FF80",
+    "#0080FF",
+    "#8000FF",
+    "#FF0080",
+    "#800000",
+    "#008000",
+    "#000080",
+    "#808000",
+    "#008080",
+    "#800080",
+    "#FFC0C0",
+    "#C0FFC0",
+    "#C0C0FF",
+    "#A52A2A",
+    "#FFA500",
+    "#FFC0CB",
+    "#40E0D0",
+    "#ADFF2F",
+    "#FA8072",
+    "#9370DB",
+    "#F0E68C",
+    "#E6E6FA",
   ];
   const availableColors = colors.filter((color) => !usedColors.has(color));
   if (availableColors.length > 0) {
