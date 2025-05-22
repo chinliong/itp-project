@@ -452,8 +452,8 @@ const KonvaCanvas = dynamic(
                   {!dishNameConfirmed ? (
                     <div className="flex flex-col gap-2">
                       <label className="text-sm font-medium text-gray-600">
-                        What's the name of this dish?
-                      </label>
+  What&apos;s the name of this dish?
+</label>
                       <div className="flex gap-2 items-start">
                         <Command className="flex-grow">
                           <CommandInput
@@ -792,12 +792,12 @@ const KonvaCanvas = dynamic(
                             1. Select a region to edit or add a new one
                           </p>
                           <p className="text-sm text-gray-600">
-                            2. Use "Add Vertices" to fine-tune shapes
-                          </p>
-                          <p className="text-sm text-gray-600">
-                            3. When finished, click "Finish Segment" to label
-                            ingredients
-                          </p>
+  2. Use &quot;Add Vertices&quot; to fine-tune shapes
+</p>
+                         <p className="text-sm text-gray-600">
+  3. When finished, click &quot;Finish Segment&quot; to label
+  ingredients
+</p>
                         </div>
                         <div className="grid grid-cols-2 gap-3 w-full sm:grid-cols-2">
                           <Button
