@@ -164,6 +164,11 @@ const KonvaCanvas = dynamic(
         setIsDrawingMode(true);
         setIsEditingVertices(false);
         setSelectedRegionIndex(null);
+        
+        // Force stage to update its pointer events
+        if (stageRef.current) {
+          stageRef.current.getStage().listening(true);
+        }
       };
 
       const cancelDrawing = () => {
@@ -240,12 +245,15 @@ const KonvaCanvas = dynamic(
       };
 
       const handleStageClick = (e: any) => {
+        e.cancelBubble = true; // Stop event propagation on all clicks/taps
+        
         const stage = e.target.getStage();
         const pos = stage.getPointerPosition();
+        
         if (!pos) return;
+        
         if (step === "segmenting") {
           if (isDrawingMode) {
-            e.cancelBubble = true;
             setCurrentRegion((prev) => {
               if (!prev) return { points: [pos], color: getDistinctColor() };
               return { ...prev, points: [...prev.points, pos] };
@@ -879,11 +887,11 @@ const KonvaCanvas = dynamic(
                                   strokeLinejoin="round"
                                   strokeWidth="2"
                                   d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                                ></path>
-                              </svg>
-                              Delete Region
-                            </Button>
-                          )}
+                              ></path>
+                            </svg>
+                            Delete Region
+                          </Button>
+                        )}
                         </div>
                       </>
                     )}
@@ -1059,6 +1067,7 @@ const KonvaCanvas = dynamic(
                     width={canvasSize.width}
                     height={canvasSize.height}
                     onClick={handleStageClick}
+                    onTap={handleStageClick}  // Add this line for touch events
                     style={{
                       touchAction:
                         isDrawingMode || isEditingVertices ? "none" : "auto",
@@ -1101,6 +1110,9 @@ const KonvaCanvas = dynamic(
                           width={canvasSize.width}
                           height={canvasSize.height}
                           fill="transparent"
+                          onClick={handleStageClick}
+                          onTap={handleStageClick}
+                          listening={isDrawingMode}
                         />
                       )}
                       {currentRegion && currentRegion.points.length > 0 && (
