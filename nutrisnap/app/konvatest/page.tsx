@@ -4,7 +4,7 @@ import { useRef, useState, memo, useEffect } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import LogoutButton from "@/components/LogoutButton";
-import { Button } from "@/components/ui/button"; // Corrected import path
+import { Button } from "@/components/ui/button";
 import {
   Command,
   CommandEmpty,
