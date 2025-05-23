@@ -607,7 +607,7 @@ const KonvaCanvas = dynamic(
                         Click to upload image
                       </span>
                       <span className="text-sm text-gray-500">
-                        or drag and drop
+                         Supported formats:
                       </span>
                       <div className="mt-4 flex gap-2 justify-center">
                         <span className="text-xs px-3 py-1 bg-white/80 rounded-full text-gray-600 shadow-sm">
