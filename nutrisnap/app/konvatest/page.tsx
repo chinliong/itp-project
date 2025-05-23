@@ -219,6 +219,14 @@ const KonvaCanvas = dynamic(
       const [isDrawingMode, setIsDrawingMode] = useState(false);
       const [isEditingVertices, setIsEditingVertices] = useState(false);
 
+      // Add useEffect to update label when selection changes in labeling mode
+      useEffect(() => {
+        if (step === "labeling" && selectedRegionIndex !== null && regions[selectedRegionIndex]) {
+          setCurrentLabel(regions[selectedRegionIndex].label || "");
+          setCurrentIngredientSuggestions([]);
+        }
+      }, [selectedRegionIndex, step, regions]);
+
       // useEffect to clean up when switching modes
       useEffect(() => {
         if (stageRef.current) {
@@ -351,6 +359,11 @@ const KonvaCanvas = dynamic(
             if (clickedOnStage) {
               setSelectedRegionIndex(null);
               setIsEditingVertices(false);
+              // Clear label when deselecting in labeling mode
+              if (step === "labeling" as string) {
+                setCurrentLabel("");
+                setCurrentIngredientSuggestions([]);
+              }
             }
           }
         } else if (step === "labeling") {
@@ -361,6 +374,9 @@ const KonvaCanvas = dynamic(
           if (clickedOnStage) {
             setSelectedRegionIndex(null);
             setIsEditingVertices(false);
+            // Clear label when deselecting in labeling mode
+            setCurrentLabel("");
+            setCurrentIngredientSuggestions([]);
           }
         }
       };
@@ -1083,12 +1099,23 @@ const KonvaCanvas = dynamic(
                         Select a region in the image, then enter a name for that
                         ingredient
                       </p>
+                      {selectedRegionIndex !== null && regions[selectedRegionIndex] && (
+                        <p className="text-sm text-green-600 mt-2 bg-green-100 px-3 py-1 rounded-full inline-block">
+                          Editing: Ingredient #{selectedRegionIndex + 1}
+                          {regions[selectedRegionIndex].label && 
+                            ` - ${regions[selectedRegionIndex].label}`}
+                        </p>
+                      )}
                     </div>
                     <div className="flex flex-col w-full gap-4">
                       <div className="flex gap-2 items-start w-full">
                         <Command className="flex-grow">
                           <CommandInput
-                            placeholder="Search or enter ingredient name"
+                            placeholder={
+                              selectedRegionIndex !== null 
+                                ? "Edit ingredient name or search..." 
+                                : "Select a region first, then enter ingredient name"
+                            }
                             value={currentLabel}
                             onValueChange={(search) => {
                               setCurrentLabel(search);
@@ -1104,6 +1131,7 @@ const KonvaCanvas = dynamic(
                                 setCurrentIngredientSuggestions([]);
                               }
                             }}
+                            disabled={selectedRegionIndex === null}
                           />
                           {currentLabel.trim() &&
                             currentIngredientSuggestions.length > 0 && (
@@ -1144,6 +1172,8 @@ const KonvaCanvas = dynamic(
                           className={`px-4 py-3 rounded-lg transition-colors ${
                             selectedRegionIndex === null || !currentLabel.trim()
                               ? "bg-gray-300 text-gray-500"
+                              : regions[selectedRegionIndex]?.label === currentLabel
+                              ? "bg-gray-400 text-gray-600"
                               : "bg-green-600 hover:bg-green-700 text-white"
                           } flex items-center gap-2`}
                         >
@@ -1161,7 +1191,7 @@ const KonvaCanvas = dynamic(
                               d="M5 13l4 4L19 7"
                             ></path>
                           </svg>
-                          Apply Label
+                          {selectedRegionIndex !== null && regions[selectedRegionIndex]?.label === currentLabel ? "Update Label" : "Apply Label"}
                         </Button>
                       </div>
                       <div className="flex gap-3 w-full">
@@ -1356,6 +1386,7 @@ const KonvaCanvas = dynamic(
                             setSelectedRegionIndex(idx);
                             if (step === "labeling") {
                               setCurrentLabel(region.label || "");
+                              setCurrentIngredientSuggestions([]); // Clear suggestions when selecting a region
                             }
                           }}
                         >
