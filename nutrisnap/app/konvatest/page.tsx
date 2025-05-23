@@ -186,10 +186,10 @@ const KonvaCanvas = dynamic(
       >([]);
 
       // Region ID counter for unique IDs
-      const [regionIdCounter, setRegionIdCounter] = useState(0);
+      const regionIdCounterRef = useRef(0);
       const generateRegionId = () => {
-        setRegionIdCounter(prev => prev + 1);
-        return `region-${Date.now()}-${regionIdCounter}`;
+        regionIdCounterRef.current += 1;
+        return `region-${Date.now()}-${regionIdCounterRef.current}`;
       };
 
       // Canvas states
@@ -369,7 +369,15 @@ const KonvaCanvas = dynamic(
         const pos = e.target.position();
         setRegions((prev) => {
           const updated = [...prev];
-          updated[regionIdx].points[pointIdx] = pos;
+          // Ensure we're not creating duplicate regions
+          if (updated[regionIdx]) {
+            updated[regionIdx] = {
+              ...updated[regionIdx],
+              points: updated[regionIdx].points.map((p, idx) => 
+                idx === pointIdx ? pos : p
+              )
+            };
+          }
           return updated;
         });
       };
@@ -418,15 +426,31 @@ const KonvaCanvas = dynamic(
 
       const handleCompletePolygon = () => {
         if (currentRegion && currentRegion.points.length >= 3 && currentLabel) {
-          setRegions((prev) => [
-            ...prev,
-            {
-              id: generateRegionId(),
-              points: currentRegion.points,
-              color: currentRegion.color,
-              label: currentLabel,
-            },
-          ]);
+          const newRegion = {
+            id: generateRegionId(),
+            points: currentRegion.points,
+            color: currentRegion.color,
+            label: currentLabel,
+          };
+          
+          setRegions((prev) => {
+            // Check for duplicate regions by comparing points
+            const isDuplicate = prev.some(region => 
+              region.points.length === newRegion.points.length &&
+              region.points.every((p, idx) => 
+                p.x === newRegion.points[idx].x && 
+                p.y === newRegion.points[idx].y
+              )
+            );
+            
+            if (isDuplicate) {
+              console.warn("Duplicate region detected, skipping");
+              return prev;
+            }
+            
+            return [...prev, newRegion];
+          });
+          
           setCurrentRegion(null);
           setCurrentLabel("");
           setIsDrawingMode(false);
@@ -437,6 +461,17 @@ const KonvaCanvas = dynamic(
       const handleUploadImage = (e: any) => {
         const file = e.target.files?.[0];
         if (!file) return;
+        
+        // Reset all states when uploading a new image
+        setRegions([]);
+        setCurrentRegion(null);
+        setSelectedRegionIndex(null);
+        setIsEditingVertices(false);
+        setIsDrawingMode(false);
+        setCurrentLabel("");
+        setCurrentIngredientSuggestions([]);
+        usedColors.clear(); // Clear used colors
+        
         setStep("processing");
         setIsLoading(true);
         const img = new window.Image();
@@ -475,20 +510,28 @@ const KonvaCanvas = dynamic(
                   setIsLoading(false);
                   if (!Array.isArray(data.polygons)) {
                     console.error("Unexpected SAM response:", data);
+                    setRegions([]); // Ensure regions is empty on error
                     return;
                   }
+                  
+                  // Clear colors again before generating new regions
+                  usedColors.clear();
+                  
                   const autoRegions = data.polygons.map((poly: any) => ({
                     id: generateRegionId(),
                     points: poly.polygon,
                     label: "",
                     color: getDistinctColor(),
                   }));
+                  
+                  // Replace regions instead of appending
                   setRegions(autoRegions);
                   setStep("segmenting");
                 })
                 .catch((err) => {
                   console.error("SAM segmentation error:", err);
                   setIsLoading(false);
+                  setRegions([]); // Clear regions on error
                   setStep("segmenting");
                 });
             },
