@@ -162,11 +162,11 @@ const KonvaCanvas = dynamic(
               ))}
             <mod.Text
               text={region.label || "Unlabeled"}
-              fontSize={14}
+              fontSize={15}
               fontStyle="bold"
               fill="white"
               stroke="rgba(0,0,0,0.5)"
-              strokeWidth={1}
+              strokeWidth={0}
               listening={false}
               {...getPolygonCenter(region.points)}
             />
