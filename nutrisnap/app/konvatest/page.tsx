@@ -83,81 +83,93 @@ const KonvaCanvas = dynamic(
         getPolygonCenter,
         isEditingVertices,
         handleEdgeClick,
-      }: any) => (
-        <>
-          <mod.Line
-            points={region.points.flatMap((p: any) => [p.x, p.y])}
-            fill={region.color}
-            stroke={selectedRegionIndex === regionIdx ? "yellow" : "black"}
-            strokeWidth={2}
-            closed
-            opacity={0.6}
-            hitStrokeWidth={20} // Add larger hit area for touch
-            onClick={(e: any) => {
-              e.cancelBubble = true;
-              setSelectedRegionIndex(regionIdx);
-              if (isEditingVertices && selectedRegionIndex === regionIdx) {
-                handleEdgeClick(e, regionIdx);
-              }
-            }}
-            onTap={(e: any) => {
-              e.cancelBubble = true;
-              e.evt?.preventDefault?.(); // Prevent default touch behavior
-              setSelectedRegionIndex(regionIdx);
-              if (isEditingVertices && selectedRegionIndex === regionIdx) {
-                handleEdgeClick(e, regionIdx);
-              }
-            }}
-            onTouchStart={(e: any) => {
-              e.cancelBubble = true;
-              e.evt?.preventDefault?.(); // Prevent default touch behavior
-              setSelectedRegionIndex(regionIdx);
-            }}
-            onTouchEnd={(e: any) => {
-              e.cancelBubble = true;
-              e.evt?.preventDefault?.(); // Prevent scrolling/zooming
-            }}
-          />
-          {selectedRegionIndex === regionIdx &&
-            region.points.map((point: any, pointIdx: number) => (
-              <mod.Circle
-                key={`handle-${regionIdx}-${pointIdx}`}
-                x={point.x}
-                y={point.y}
-                radius={8} // Increase radius for better touch target
-                fill="white"
-                stroke="black"
-                strokeWidth={2}
-                draggable
-                hitStrokeWidth={16} // Add larger hit area for touch
-                onDragMove={(e: any) => handleDragMove(e, regionIdx, pointIdx)}
-                onClick={(e: any) => {
-                  e.cancelBubble = true;
-                  e.evt?.preventDefault?.();
-                }}
-                onTap={(e: any) => {
-                  e.cancelBubble = true;
-                  e.evt?.preventDefault?.();
-                }}
-                onTouchStart={(e: any) => {
-                  e.cancelBubble = true;
-                  e.evt?.preventDefault?.();
-                }}
-                onTouchEnd={(e: any) => {
-                  e.cancelBubble = true;
-                  e.evt?.preventDefault?.();
-                }}
-              />
-            ))}
-          <mod.Text
-            text={region.label || "Unlabeled"}
-            fontSize={14}
-            fill="white"
-            listening={false} // Make text non-interactive to avoid conflicts
-            {...getPolygonCenter(region.points)}
-          />
-        </>
-      )
+        isDrawingMode,
+      }: any) => {
+        const isSelected = selectedRegionIndex === regionIdx;
+        
+        return (
+          <>
+            <mod.Line
+              points={region.points.flatMap((p: any) => [p.x, p.y])}
+              fill={region.color}
+              stroke={isSelected ? "yellow" : "black"}
+              strokeWidth={2}
+              closed
+              opacity={0.6}
+              hitStrokeWidth={20}
+              listening={!isDrawingMode}
+              onClick={(e: any) => {
+                if (isDrawingMode) return;
+                e.cancelBubble = true;
+                setSelectedRegionIndex(regionIdx);
+                if (isEditingVertices && isSelected) {
+                  handleEdgeClick(e, regionIdx);
+                }
+              }}
+              onTap={(e: any) => {
+                if (isDrawingMode) return;
+                e.cancelBubble = true;
+                e.evt?.preventDefault?.();
+                e.evt?.stopPropagation?.();
+                setSelectedRegionIndex(regionIdx);
+                if (isEditingVertices && isSelected) {
+                  handleEdgeClick(e, regionIdx);
+                }
+              }}
+              onTouchStart={(e: any) => {
+                if (isDrawingMode) return;
+                e.cancelBubble = true;
+                e.evt?.preventDefault?.();
+                e.evt?.stopPropagation?.();
+              }}
+              onTouchEnd={(e: any) => {
+                if (isDrawingMode) return;
+                e.cancelBubble = true;
+                e.evt?.preventDefault?.();
+              }}
+            />
+            {isSelected &&
+              !isDrawingMode &&
+              region.points.map((point: any, pointIdx: number) => (
+                <mod.Circle
+                  key={`handle-${region.id}-${pointIdx}`}
+                  x={point.x}
+                  y={point.y}
+                  radius={8}
+                  fill="white"
+                  stroke="black"
+                  strokeWidth={2}
+                  draggable
+                  hitStrokeWidth={16}
+                  onDragMove={(e: any) => handleDragMove(e, regionIdx, pointIdx)}
+                  onClick={(e: any) => {
+                    e.cancelBubble = true;
+                    e.evt?.preventDefault?.();
+                  }}
+                  onTap={(e: any) => {
+                    e.cancelBubble = true;
+                    e.evt?.preventDefault?.();
+                  }}
+                  onTouchStart={(e: any) => {
+                    e.cancelBubble = true;
+                    e.evt?.preventDefault?.();
+                  }}
+                  onTouchEnd={(e: any) => {
+                    e.cancelBubble = true;
+                    e.evt?.preventDefault?.();
+                  }}
+                />
+              ))}
+            <mod.Text
+              text={region.label || "Unlabeled"}
+              fontSize={14}
+              fill="white"
+              listening={false}
+              {...getPolygonCenter(region.points)}
+            />
+          </>
+        );
+      }
     );
     Region.displayName = "Region";
 
@@ -173,9 +185,17 @@ const KonvaCanvas = dynamic(
         string[]
       >([]);
 
+      // Region ID counter for unique IDs
+      const [regionIdCounter, setRegionIdCounter] = useState(0);
+      const generateRegionId = () => {
+        setRegionIdCounter(prev => prev + 1);
+        return `region-${Date.now()}-${regionIdCounter}`;
+      };
+
       // Canvas states
       const [regions, setRegions] = useState<
         {
+          id: string;
           points: { x: number; y: number }[];
           color: string;
           label: string;
@@ -198,6 +218,14 @@ const KonvaCanvas = dynamic(
       const [isLoading, setIsLoading] = useState(false);
       const [isDrawingMode, setIsDrawingMode] = useState(false);
       const [isEditingVertices, setIsEditingVertices] = useState(false);
+
+      // useEffect to clean up when switching modes
+      useEffect(() => {
+        if (stageRef.current) {
+          const stage = stageRef.current.getStage();
+          stage.batchDraw();
+        }
+      }, [isDrawingMode, isEditingVertices, step]);
 
       // Helper functions
       const getPolygonCenter = (points: { x: number; y: number }[]) => {
@@ -293,9 +321,11 @@ const KonvaCanvas = dynamic(
       };
 
       const handleStageClick = (e: any) => {
+        // Don't process if the event was already handled
+        if (e.cancelBubble) return;
+        
         e.cancelBubble = true;
 
-        // Prevent default touch behaviors
         if (e.evt) {
           e.evt.preventDefault();
           e.evt.stopPropagation();
@@ -313,13 +343,22 @@ const KonvaCanvas = dynamic(
               return { ...prev, points: [...prev.points, pos] };
             });
           } else {
-            if (e.target === stage) {
+            // Check if we clicked on the stage background
+            const clickedOnStage = e.target === stage || 
+                                  e.target.getClassName() === 'Rect' ||
+                                  e.target.getLayer() === null;
+            
+            if (clickedOnStage) {
               setSelectedRegionIndex(null);
               setIsEditingVertices(false);
             }
           }
         } else if (step === "labeling") {
-          if (e.target === stage) {
+          const clickedOnStage = e.target === stage || 
+                                e.target.getClassName() === 'Rect' ||
+                                e.target.getLayer() === null;
+          
+          if (clickedOnStage) {
             setSelectedRegionIndex(null);
             setIsEditingVertices(false);
           }
@@ -338,13 +377,42 @@ const KonvaCanvas = dynamic(
       const handleDeleteRegion = () => {
         if (selectedRegionIndex !== null) {
           const colorToRemove = regions[selectedRegionIndex].color;
+          
+          // Store the ID of the next region to select (if any)
+          const nextIndex = selectedRegionIndex > 0 ? selectedRegionIndex - 1 : 
+                           regions.length > 1 ? 0 : null;
+          
           setRegions((prev) =>
             prev.filter((_, idx) => idx !== selectedRegionIndex)
           );
+          
           usedColors.delete(colorToRemove);
+          
+          // Clear all states
           setSelectedRegionIndex(null);
           setCurrentLabel("");
           setIsEditingVertices(false);
+          setIsDrawingMode(false);
+          
+          // Force stage to re-render and reset event listeners
+          if (stageRef.current) {
+            const stage = stageRef.current.getStage();
+            stage.listening(false);
+            stage.batchDraw();
+            
+            // Re-enable listening after a brief delay
+            requestAnimationFrame(() => {
+              stage.listening(true);
+              stage.batchDraw();
+              
+              // Optionally select the next region
+              if (nextIndex !== null) {
+                setTimeout(() => {
+                  setSelectedRegionIndex(nextIndex);
+                }, 100);
+              }
+            });
+          }
         }
       };
 
@@ -353,6 +421,7 @@ const KonvaCanvas = dynamic(
           setRegions((prev) => [
             ...prev,
             {
+              id: generateRegionId(),
               points: currentRegion.points,
               color: currentRegion.color,
               label: currentLabel,
@@ -361,7 +430,7 @@ const KonvaCanvas = dynamic(
           setCurrentRegion(null);
           setCurrentLabel("");
           setIsDrawingMode(false);
-          setCurrentIngredientSuggestions([]); // Clear suggestions
+          setCurrentIngredientSuggestions([]);
         }
       };
 
@@ -409,6 +478,7 @@ const KonvaCanvas = dynamic(
                     return;
                   }
                   const autoRegions = data.polygons.map((poly: any) => ({
+                    id: generateRegionId(),
                     points: poly.polygon,
                     label: "",
                     color: getDistinctColor(),
@@ -626,7 +696,6 @@ const KonvaCanvas = dynamic(
                     {isDrawingMode ? (
                       <>
                         <div className="p-4 bg-blue-50 rounded-lg w-full text-center mb-2 border border-blue-200">
-                          {/* ... Drawing mode UI ... */}
                           <div className="flex items-center justify-center gap-2 mb-1">
                             <svg
                               className="w-5 h-5 text-blue-600"
@@ -772,7 +841,6 @@ const KonvaCanvas = dynamic(
                       </>
                     ) : isEditingVertices ? (
                       <>
-                        {/* ... Vertex Editing Mode UI ... */}
                         <div className="p-4 bg-purple-50 rounded-lg w-full text-center mb-3 border border-purple-200">
                           <div className="flex items-center justify-center gap-2 mb-1">
                             <svg
@@ -842,7 +910,6 @@ const KonvaCanvas = dynamic(
                       </>
                     ) : (
                       <>
-                        {/* ... Default Segmenting UI ... */}
                         <div className="p-4 bg-gray-50 rounded-lg w-full mb-3 border border-gray-200">
                           <h3 className="font-medium text-gray-800 mb-2">
                             Instructions:
@@ -952,7 +1019,6 @@ const KonvaCanvas = dynamic(
                 {step === "labeling" && (
                   <div className="mb-6 flex flex-col items-center gap-4 w-full bg-white rounded-xl shadow-md p-6">
                     <div className="p-4 bg-green-50 rounded-lg w-full mb-3 border border-green-200">
-                      {/* ... Labeling Mode Info ... */}
                       <h3 className="font-medium text-green-800 mb-2 flex items-center gap-2">
                         <svg
                           className="w-5 h-5"
@@ -1007,14 +1073,6 @@ const KonvaCanvas = dynamic(
                                       onSelect={() => {
                                         setCurrentLabel(ing);
                                         setCurrentIngredientSuggestions([]);
-                                        // Optionally auto-apply label if a region is selected
-                                        // if (selectedRegionIndex !== null) {
-                                        //   setRegions((prev) => {
-                                        //     const updated = [...prev];
-                                        //     updated[selectedRegionIndex].label = ing;
-                                        //     return updated;
-                                        //   });
-                                        // }
                                       }}
                                     >
                                       {ing}
@@ -1033,7 +1091,7 @@ const KonvaCanvas = dynamic(
                                   currentLabel;
                                 return updated;
                               });
-                              setCurrentLabel(""); // Clear after applying
+                              setCurrentLabel("");
                               setCurrentIngredientSuggestions([]);
                             }
                           }}
@@ -1118,30 +1176,32 @@ const KonvaCanvas = dynamic(
                     onClick={handleStageClick}
                     onTap={handleStageClick}
                     onTouchStart={(e: any) => {
-                      // Prevent default touch behaviors like scrolling/zooming
                       if (isDrawingMode || isEditingVertices) {
                         e.evt?.preventDefault?.();
                       }
                     }}
                     onTouchEnd={(e: any) => {
-                      // Prevent default touch behaviors
                       if (isDrawingMode || isEditingVertices) {
                         e.evt?.preventDefault?.();
                       }
                     }}
+                    onTouchMove={(e: any) => {
+                      if (isDrawingMode || isEditingVertices || selectedRegionIndex !== null) {
+                        e.evt?.preventDefault?.();
+                      }
+                    }}
                     style={{
-                      touchAction:
-                        isDrawingMode || isEditingVertices
-                          ? "none"
-                          : "manipulation", // Better touch handling
+                      touchAction: isDrawingMode || isEditingVertices || selectedRegionIndex !== null
+                        ? "none"
+                        : "manipulation",
                       cursor: isDrawingMode
                         ? "crosshair"
                         : isEditingVertices
                         ? "cell"
                         : "default",
-                      userSelect: "none", // Prevent text selection on touch
-                      WebkitUserSelect: "none", // Safari
-                      WebkitTouchCallout: "none", // Prevent callout on iOS
+                      userSelect: "none",
+                      WebkitUserSelect: "none",
+                      WebkitTouchCallout: "none",
                     }}
                     ref={stageRef}
                   >
@@ -1158,7 +1218,7 @@ const KonvaCanvas = dynamic(
                     <mod.Layer listening={!isDrawingMode}>
                       {regions.map((region, regionIdx) => (
                         <Region
-                          key={`region-${regionIdx}`}
+                          key={region.id}
                           region={region}
                           regionIdx={regionIdx}
                           selectedRegionIndex={selectedRegionIndex}
@@ -1167,6 +1227,7 @@ const KonvaCanvas = dynamic(
                           getPolygonCenter={getPolygonCenter}
                           isEditingVertices={isEditingVertices}
                           handleEdgeClick={handleEdgeClick}
+                          isDrawingMode={isDrawingMode}
                         />
                       ))}
                     </mod.Layer>
@@ -1242,7 +1303,7 @@ const KonvaCanvas = dynamic(
                     <div className="space-y-3">
                       {regions.map((region, idx) => (
                         <div
-                          key={idx}
+                          key={region.id}
                           className={`border p-3 rounded-lg ${
                             selectedRegionIndex === idx
                               ? "border-yellow-400 bg-yellow-50"
@@ -1250,8 +1311,6 @@ const KonvaCanvas = dynamic(
                           } cursor-pointer transition-colors`}
                           onClick={() => {
                             setSelectedRegionIndex(idx);
-                            // When a region is selected in the list,
-                            // populate currentLabel if in labeling mode for quick editing
                             if (step === "labeling") {
                               setCurrentLabel(region.label || "");
                             }
