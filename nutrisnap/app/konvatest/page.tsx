@@ -979,17 +979,17 @@ const KonvaCanvas = dynamic(
                               </svg>
                             </div>
                             <p className="text-lg font-bold text-purple-800">
-                              Vertex Editing Mode
+                              Segment Editing Mode
                             </p>
                           </div>
                           <p className="text-base text-purple-700">
-                            Click on the polygon edges to add new vertices
+                            Click on the Segment region to add new vertices
                           </p>
                         </div>
                         <div className="flex gap-3">
                           <Button
                             onClick={stopEditingVertices}
-                            className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 px-6 py-3 rounded-xl text-white flex-1 transition-all duration-200 flex items-center justify-center gap-3 font-semibold shadow-md hover:shadow-lg"
+                            className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 px-5 py-3 rounded-xl text-white flex-1 transition-all duration-200 flex items-center justify-center gap-3 font-semibold shadow-md hover:shadow-lg"
                           >
                             <svg
                               className="w-6 h-6"
@@ -1008,7 +1008,7 @@ const KonvaCanvas = dynamic(
                           </Button>
                           <Button
                             onClick={handleDeleteRegion}
-                            className="bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 px-6 py-3 rounded-xl text-white flex-1 transition-all duration-200 flex items-center justify-center gap-3 font-semibold shadow-md hover:shadow-lg"
+                            className="bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 px-5 py-3 rounded-xl text-white flex-1 transition-all duration-200 flex items-center justify-center gap-3 font-semibold shadow-md hover:shadow-lg"
                           >
                             <svg
                               className="w-6 h-6"
@@ -1023,7 +1023,7 @@ const KonvaCanvas = dynamic(
                                 d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
                               />
                             </svg>
-                            Delete Region
+                            Delete Segment
                           </Button>
                         </div>
                       </>
@@ -1039,11 +1039,11 @@ const KonvaCanvas = dynamic(
                           <div className="space-y-2">
                             <p className="text-sm text-gray-600 flex items-start gap-2">
                               <span className="text-blue-600 font-bold">1.</span>
-                              <span>Click "Add New Polygon" to draw around ingredients</span>
+                              <span>Click "Add New Segment" to draw around ingredients</span>
                             </p>
                             <p className="text-sm text-gray-600 flex items-start gap-2">
                               <span className="text-purple-600 font-bold">2.</span>
-                              <span>Select regions and use "Edit Vertices" to refine shapes</span>
+                              <span>Select regions and use "Edit Segment" to refine shapes</span>
                             </p>
                             <p className="text-sm text-gray-600 flex items-start gap-2">
                               <span className="text-green-600 font-bold">3.</span>
@@ -1069,7 +1069,7 @@ const KonvaCanvas = dynamic(
                                 d="M12 4v16m8-8H4"
                               />
                             </svg>
-                            Add New Polygon
+                            Add New Segment
                           </Button>
                           {selectedRegionIndex !== null && (
                             <Button
@@ -1089,7 +1089,7 @@ const KonvaCanvas = dynamic(
                                   d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
                                 />
                               </svg>
-                              Edit Vertices
+                              Edit Segment
                             </Button>
                           )}
                           <Button
@@ -1129,7 +1129,7 @@ const KonvaCanvas = dynamic(
                                   d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
                                 />
                               </svg>
-                              Delete Region
+                              Delete Segment
                             </Button>
                           )}
                         </div>
@@ -1298,7 +1298,7 @@ const KonvaCanvas = dynamic(
                                 d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
                               />
                             </svg>
-                            Delete Region
+                            Delete Segment
                           </Button>
                         )}
                       </div>
