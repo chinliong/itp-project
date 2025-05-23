@@ -4,7 +4,7 @@ export async function POST() {
   const cookie = serialize("session", "", {
     maxAge: 0,
     httpOnly: true,
-    secure: true,
+    secure: process.env.NODE_ENV === "production", // Only secure in production
     path: "/",
     sameSite: "strict",
   });
