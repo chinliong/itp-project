@@ -687,7 +687,7 @@ const KonvaCanvas = dynamic(
                       <div className="flex gap-3 items-start">
                         <Command className="flex-grow shadow-sm rounded-xl border border-gray-200">
                           <CommandInput
-                            placeholder="Find / enter dish name..."
+                            placeholder="Find / Enter dish name..."
                             value={dishName}
                             onValueChange={(search) => {
                               setDishName(search);
