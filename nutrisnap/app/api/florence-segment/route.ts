@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { uploadImageToFlorence, segmentFoodItems } from '@/lib/florence';
+import { processFlorenceSegmentation } from '@/lib/florence';
 
 export async function POST(req: NextRequest) {
   try {
@@ -9,12 +9,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Missing image or items' }, { status: 400 });
     }
 
-    const assetId = await uploadImageToFlorence(image);
-    const polygons = await segmentFoodItems(assetId, items);
-
+    const polygons = await processFlorenceSegmentation(image, items);
     return NextResponse.json({ polygons });
   } catch (err) {
-    console.error('[Florence API Error]', err);
+    console.error('[Florence Route Error]', err);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }
