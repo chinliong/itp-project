@@ -1,9 +1,16 @@
+"use client";
 
-'use client';
-
-import React, { useRef, useState, useEffect, memo } from 'react';
-import { Stage, Layer, Image as KonvaImage, Line, Circle, Text, Rect } from 'react-konva';
-import Konva from 'konva';
+import React, { useRef, useState, useEffect, memo } from "react";
+import {
+  Stage,
+  Layer,
+  Image as KonvaImage,
+  Line,
+  Circle,
+  Text,
+  Rect,
+} from "react-konva";
+import Konva from "konva";
 
 interface Polygon {
   id: string;
@@ -68,19 +75,21 @@ const commonIngredients = [
 ];
 
 // Command components for autocomplete
-const Command = ({ children, className }: { children: React.ReactNode; className?: string }) => (
-  <div className={`relative ${className}`}>
-    {children}
-  </div>
-);
+const Command = ({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) => <div className={`relative ${className}`}>{children}</div>;
 
-const CommandInput = ({ 
-  placeholder, 
-  value, 
-  onValueChange, 
-  disabled, 
-  autoFocus, 
-  className 
+const CommandInput = ({
+  placeholder,
+  value,
+  onValueChange,
+  disabled,
+  autoFocus,
+  className,
 }: {
   placeholder: string;
   value: string;
@@ -114,14 +123,14 @@ const CommandGroup = ({ children }: { children: React.ReactNode }) => (
   <div>{children}</div>
 );
 
-const CommandItem = ({ 
-  children, 
-  onSelect, 
-  className 
-}: { 
-  children: React.ReactNode; 
-  onSelect: () => void; 
-  className?: string; 
+const CommandItem = ({
+  children,
+  onSelect,
+  className,
+}: {
+  children: React.ReactNode;
+  onSelect: () => void;
+  className?: string;
 }) => (
   <div
     onClick={onSelect}
@@ -131,22 +140,22 @@ const CommandItem = ({
   </div>
 );
 
-const Button = ({ 
-  children, 
-  onClick, 
-  disabled, 
-  className 
-}: { 
-  children: React.ReactNode; 
-  onClick?: () => void; 
-  disabled?: boolean; 
-  className?: string; 
+const Button = ({
+  children,
+  onClick,
+  disabled,
+  className,
+}: {
+  children: React.ReactNode;
+  onClick?: () => void;
+  disabled?: boolean;
+  className?: string;
 }) => (
   <button
     onClick={onClick}
     disabled={disabled}
     className={`px-4 py-2 rounded-lg font-medium transition-all duration-200 ${
-      disabled ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-md'
+      disabled ? "opacity-50 cursor-not-allowed" : "hover:shadow-md"
     } ${className}`}
   >
     {children}
@@ -158,16 +167,42 @@ const usedColors = new Set<string>();
 
 const getDistinctColor = (): string => {
   const colors = [
-    "#FF0000", "#00FF00", "#0000FF", "#FFFF00", "#00FFFF", "#FF00FF",
-    "#FF8000", "#80FF00", "#00FF80", "#0080FF", "#8000FF", "#FF0080",
-    "#800000", "#008000", "#000080", "#808000", "#008080", "#800080",
-    "#FFC0C0", "#C0FFC0", "#C0C0FF", "#A52A2A", "#FFA500", "#FFC0CB",
-    "#40E0D0", "#ADFF2F", "#FA8072", "#9370DB", "#F0E68C", "#E6E6FA",
+    "#FF0000",
+    "#00FF00",
+    "#0000FF",
+    "#FFFF00",
+    "#00FFFF",
+    "#FF00FF",
+    "#FF8000",
+    "#80FF00",
+    "#00FF80",
+    "#0080FF",
+    "#8000FF",
+    "#FF0080",
+    "#800000",
+    "#008000",
+    "#000080",
+    "#808000",
+    "#008080",
+    "#800080",
+    "#FFC0C0",
+    "#C0FFC0",
+    "#C0C0FF",
+    "#A52A2A",
+    "#FFA500",
+    "#FFC0CB",
+    "#40E0D0",
+    "#ADFF2F",
+    "#FA8072",
+    "#9370DB",
+    "#F0E68C",
+    "#E6E6FA",
   ];
-  
+
   const availableColors = colors.filter((color) => !usedColors.has(color));
   if (availableColors.length > 0) {
-    const selectedColor = availableColors[Math.floor(Math.random() * availableColors.length)];
+    const selectedColor =
+      availableColors[Math.floor(Math.random() * availableColors.length)];
     usedColors.add(selectedColor);
     return selectedColor;
   } else {
@@ -179,104 +214,116 @@ const getDistinctColor = (): string => {
 };
 
 // Region component for polygon rendering
-const Region = memo(({
-  region,
-  regionIdx,
-  selectedRegionIndex,
-  handleDragMove,
-  setSelectedRegionIndex,
-  getPolygonCenter,
-  isEditingVertices,
-  handleEdgeClick,
-  isDrawingMode,
-  scaleX,
-  scaleY,
-}: any) => {
-  const isSelected = selectedRegionIndex === regionIdx;
-  
-  return (
-    <>
-      <Line
-        points={region.polygon.flatMap((p: any) => [p.x * scaleX, p.y * scaleY])}
-        fill={region.color}
-        stroke={isSelected ? "#FBBF24" : "rgba(0,0,0,0.3)"}
-        strokeWidth={isSelected ? 3 : 2}
-        closed
-        opacity={0.7}
-        hitStrokeWidth={20}
-        listening={!isDrawingMode}
-        onClick={(e: any) => {
-          if (isDrawingMode) return;
-          e.cancelBubble = true;
-          setSelectedRegionIndex(regionIdx);
-          if (isEditingVertices && isSelected) {
-            handleEdgeClick(e, regionIdx);
-          }
-        }}
-        onTap={(e: any) => {
-          if (isDrawingMode) return;
-          e.cancelBubble = true;
-          e.evt?.preventDefault?.();
-          e.evt?.stopPropagation?.();
-          setSelectedRegionIndex(regionIdx);
-          if (isEditingVertices && isSelected) {
-            handleEdgeClick(e, regionIdx);
-          }
-        }}
-      />
-      {isSelected &&
-        !isDrawingMode &&
-        region.polygon.map((point: any, pointIdx: number) => (
-          <Circle
-            key={`handle-${region.id}-${pointIdx}`}
-            x={point.x * scaleX}
-            y={point.y * scaleY}
-            radius={6}
-            fill="white"
-            stroke="#3B82F6"
-            strokeWidth={3}
-            draggable
-            hitStrokeWidth={16}
-            onDragMove={(e: any) => {
-              const newPos = {
-                x: e.target.x() / scaleX,
-                y: e.target.y() / scaleY,
-              };
-              handleDragMove(e, regionIdx, pointIdx, newPos);
-            }}
-            onClick={(e: any) => {
-              e.cancelBubble = true;
-              e.evt?.preventDefault?.();
-            }}
-          />
-        ))}
-      <Text
-        text={region.label || "Unlabeled"}
-        fontSize={15}
-        fontStyle="bold"
-        fill="white"
-        stroke="rgba(0,0,0,0.5)"
-        strokeWidth={0}
-        listening={false}
-        {...getPolygonCenter(region.polygon, scaleX, scaleY)}
-      />
-    </>
-  );
-});
+const Region = memo(
+  ({
+    region,
+    regionIdx,
+    selectedRegionIndex,
+    handleDragMove,
+    setSelectedRegionIndex,
+    getPolygonCenter,
+    isEditingVertices,
+    handleEdgeClick,
+    isDrawingMode,
+    scaleX,
+    scaleY,
+  }: any) => {
+    const isSelected = selectedRegionIndex === regionIdx;
+
+    return (
+      <>
+        <Line
+          points={region.polygon.flatMap((p: any) => [
+            p.x * scaleX,
+            p.y * scaleY,
+          ])}
+          fill={region.color}
+          stroke={isSelected ? "#FBBF24" : "rgba(0,0,0,0.3)"}
+          strokeWidth={isSelected ? 3 : 2}
+          closed
+          opacity={0.7}
+          hitStrokeWidth={20}
+          listening={!isDrawingMode}
+          onClick={(e: any) => {
+            if (isDrawingMode) return;
+            e.cancelBubble = true;
+            setSelectedRegionIndex(regionIdx);
+            if (isEditingVertices && isSelected) {
+              handleEdgeClick(e, regionIdx);
+            }
+          }}
+          onTap={(e: any) => {
+            if (isDrawingMode) return;
+            e.cancelBubble = true;
+            e.evt?.preventDefault?.();
+            e.evt?.stopPropagation?.();
+            setSelectedRegionIndex(regionIdx);
+            if (isEditingVertices && isSelected) {
+              handleEdgeClick(e, regionIdx);
+            }
+          }}
+        />
+        {isSelected &&
+          !isDrawingMode &&
+          region.polygon.map((point: any, pointIdx: number) => (
+            <Circle
+              key={`handle-${region.id}-${pointIdx}`}
+              x={point.x * scaleX}
+              y={point.y * scaleY}
+              radius={6}
+              fill="white"
+              stroke="#3B82F6"
+              strokeWidth={3}
+              draggable
+              hitStrokeWidth={16}
+              onDragMove={(e: any) => {
+                const newPos = {
+                  x: e.target.x() / scaleX,
+                  y: e.target.y() / scaleY,
+                };
+                handleDragMove(e, regionIdx, pointIdx, newPos);
+              }}
+              onClick={(e: any) => {
+                e.cancelBubble = true;
+                e.evt?.preventDefault?.();
+              }}
+            />
+          ))}
+        <Text
+          text={region.label || "Unlabeled"}
+          fontSize={15}
+          fontStyle="bold"
+          fill="white"
+          stroke="rgba(0,0,0,0.5)"
+          strokeWidth={0}
+          listening={false}
+          {...getPolygonCenter(region.polygon, scaleX, scaleY)}
+        />
+      </>
+    );
+  }
+);
 
 Region.displayName = "Region";
 
 export default function EnhancedMistralUploadPage() {
   // Flow states
-  const [step, setStep] = useState<"upload" | "processing" | "segmenting" | "labeling">("upload");
+  const [step, setStep] = useState<
+    "upload" | "processing" | "segmenting" | "labeling"
+  >("upload");
   const [dishName, setDishName] = useState("");
   const [dishNameConfirmed, setDishNameConfirmed] = useState(false);
-  const [currentDishSuggestions, setCurrentDishSuggestions] = useState<string[]>([]);
+  const [currentDishSuggestions, setCurrentDishSuggestions] = useState<
+    string[]
+  >([]);
 
   // Original Mistral states
   const [file, setFile] = useState<File | null>(null);
-  const [imageURL, setImageURL] = useState<string>('');
-  const [originalSize, setOriginalSize] = useState<{ width: number; height: number }>({ width: 1, height: 1 });
+  const [imageURL, setImageURL] = useState<string>("");
+  const [originalSize, setOriginalSize] = useState<{
+    width: number;
+    height: number;
+  }>({ width: 1, height: 1 });
   const [loading, setLoading] = useState(false);
   const [processTime, setProcessTime] = useState<number | null>(null);
 
@@ -287,10 +334,15 @@ export default function EnhancedMistralUploadPage() {
     color: string;
     isComplete?: boolean;
   } | null>(null);
-  const [konvaImg, setKonvaImg] = useState<CanvasImageSource | undefined>(undefined);
+  const [konvaImg, setKonvaImg] = useState<CanvasImageSource | undefined>(
+    undefined
+  );
   const [currentLabel, setCurrentLabel] = useState("");
-  const [currentIngredientSuggestions, setCurrentIngredientSuggestions] = useState<string[]>([]);
-  const [selectedRegionIndex, setSelectedRegionIndex] = useState<number | null>(null);
+  const [currentIngredientSuggestions, setCurrentIngredientSuggestions] =
+    useState<string[]>([]);
+  const [selectedRegionIndex, setSelectedRegionIndex] = useState<number | null>(
+    null
+  );
   const [isDrawingMode, setIsDrawingMode] = useState(false);
   const [isEditingVertices, setIsEditingVertices] = useState(false);
 
@@ -306,19 +358,41 @@ export default function EnhancedMistralUploadPage() {
   };
 
   // Helper functions
-  const getPolygonCenter = (points: { x: number; y: number }[], scaleX: number, scaleY: number) => {
-    const x = (points.reduce((sum, p) => sum + p.x, 0) / points.length) * scaleX;
-    const y = (points.reduce((sum, p) => sum + p.y, 0) / points.length) * scaleY;
+  const getPolygonCenter = (
+    points: { x: number; y: number }[],
+    scaleX: number,
+    scaleY: number
+  ) => {
+    const x =
+      (points.reduce((sum, p) => sum + p.x, 0) / points.length) * scaleX;
+    const y =
+      (points.reduce((sum, p) => sum + p.y, 0) / points.length) * scaleY;
     return { x, y };
   };
 
+  // Add responsive width calculation
+  const getResponsiveWidth = () => {
+    if (typeof window !== "undefined") {
+      const viewportWidth = window.innerWidth;
+      if (viewportWidth < 640) {
+        return Math.min(viewportWidth - 48, 400); // Mobile: viewport - padding, max 400px
+      } else if (viewportWidth < 1024) {
+        return 600; // Tablet
+      }
+      return 640; // Desktop
+    }
+    return 640; // Default/SSR
+  };
+
+  // Update the getScaledSize function
   const getScaledSize = () => {
-    const scale = FIXED_WIDTH / originalSize.width;
+    const targetWidth = getResponsiveWidth();
+    const scale = targetWidth / originalSize.width;
     return {
-      width: FIXED_WIDTH,
+      width: targetWidth,
       height: originalSize.height * scale,
       scaleX: scale,
-      scaleY: scale
+      scaleY: scale,
     };
   };
 
@@ -356,44 +430,46 @@ export default function EnhancedMistralUploadPage() {
 
     const reader = new FileReader();
     reader.onloadend = async () => {
-      const base64String = (reader.result as string).split(',')[1];
+      const base64String = (reader.result as string).split(",")[1];
       setLoading(true);
       setProcessTime(null);
       const startTime = performance.now();
-      
+
       try {
-        const mistralRes = await fetch('/api/mistral-detect', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ image: base64String })
+        const mistralRes = await fetch("/api/mistral-detect", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ image: base64String }),
         });
         const { items } = await mistralRes.json();
 
-        const florenceRes = await fetch('/api/florence-segment', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ image: base64String, items })
+        const florenceRes = await fetch("/api/florence-segment", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ image: base64String, items }),
         });
         const { polygons: apiPolygons } = await florenceRes.json();
-        
+
         // Clear colors before generating new regions
         usedColors.clear();
-        
+
         // Convert API polygons to our format
-        const formattedPolygons: Polygon[] = (apiPolygons || []).map((poly: any) => ({
-          id: generateRegionId(),
-          label: poly.label || "",
-          polygon: poly.polygon || [],
-          color: getDistinctColor(),
-        }));
-        
+        const formattedPolygons: Polygon[] = (apiPolygons || []).map(
+          (poly: any) => ({
+            id: generateRegionId(),
+            label: poly.label || "",
+            polygon: poly.polygon || [],
+            color: getDistinctColor(),
+          })
+        );
+
         setPolygons(formattedPolygons);
         setStep("segmenting");
 
         const endTime = performance.now();
         setProcessTime((endTime - startTime) / 1000);
       } catch (err) {
-        console.error('Upload failed', err);
+        console.error("Upload failed", err);
         setPolygons([]);
         setStep("segmenting");
       } finally {
@@ -435,9 +511,26 @@ export default function EnhancedMistralUploadPage() {
     setIsEditingVertices(false);
   };
 
+  // Improve coordinate handling for mobile
+  const getPointerPosition = (stage: any) => {
+    const pos = stage.getPointerPosition();
+    if (!pos) return null;
+
+    // Get the stage's actual size and position
+    const rect = stage.container().getBoundingClientRect();
+    const scaleX = stage.scaleX();
+    const scaleY = stage.scaleY();
+
+    return {
+      x: (pos.x - stage.x()) / scaleX,
+      y: (pos.y - stage.y()) / scaleY,
+    };
+  };
+
+  // Update handleStageClick to use improved coordinate handling
   const handleStageClick = (e: any) => {
     if (e.cancelBubble) return;
-    
+
     e.cancelBubble = true;
     if (e.evt) {
       e.evt.preventDefault();
@@ -445,7 +538,7 @@ export default function EnhancedMistralUploadPage() {
     }
 
     const stage = e.target.getStage();
-    const pos = stage.getPointerPosition();
+    const pos = getPointerPosition(stage);
     if (!pos) return;
 
     // Convert screen coordinates to original image coordinates
@@ -457,24 +550,27 @@ export default function EnhancedMistralUploadPage() {
     if (step === "segmenting") {
       if (isDrawingMode) {
         setCurrentRegion((prev) => {
-          if (!prev) return { points: [originalPos], color: getDistinctColor() };
+          if (!prev)
+            return { points: [originalPos], color: getDistinctColor() };
           return { ...prev, points: [...prev.points, originalPos] };
         });
       } else {
-        const clickedOnStage = e.target === stage || 
-                              e.target.getClassName() === 'Rect' ||
-                              e.target.getLayer() === null;
-        
+        const clickedOnStage =
+          e.target === stage ||
+          e.target.getClassName() === "Rect" ||
+          e.target.getLayer() === null;
+
         if (clickedOnStage) {
           setSelectedRegionIndex(null);
           setIsEditingVertices(false);
         }
       }
     } else if (step === "labeling") {
-      const clickedOnStage = e.target === stage || 
-                            e.target.getClassName() === 'Rect' ||
-                            e.target.getLayer() === null;
-      
+      const clickedOnStage =
+        e.target === stage ||
+        e.target.getClassName() === "Rect" ||
+        e.target.getLayer() === null;
+
       if (clickedOnStage) {
         setSelectedRegionIndex(null);
         setIsEditingVertices(false);
@@ -484,15 +580,20 @@ export default function EnhancedMistralUploadPage() {
     }
   };
 
-  const handleDragMove = (e: any, regionIdx: number, pointIdx: number, pos: { x: number; y: number }) => {
+  const handleDragMove = (
+    e: any,
+    regionIdx: number,
+    pointIdx: number,
+    pos: { x: number; y: number }
+  ) => {
     setPolygons((prev) => {
       const updated = [...prev];
       if (updated[regionIdx]) {
         updated[regionIdx] = {
           ...updated[regionIdx],
-          polygon: updated[regionIdx].polygon.map((p, idx) => 
+          polygon: updated[regionIdx].polygon.map((p, idx) =>
             idx === pointIdx ? pos : p
-          )
+          ),
         };
       }
       return updated;
@@ -502,11 +603,11 @@ export default function EnhancedMistralUploadPage() {
   const handleDeleteRegion = () => {
     if (selectedRegionIndex !== null) {
       const colorToRemove = polygons[selectedRegionIndex].color;
-      
+
       setPolygons((prev) =>
         prev.filter((_, idx) => idx !== selectedRegionIndex)
       );
-      
+
       usedColors.delete(colorToRemove);
       setSelectedRegionIndex(null);
       setCurrentLabel("");
@@ -523,7 +624,7 @@ export default function EnhancedMistralUploadPage() {
         color: currentRegion.color,
         label: currentLabel,
       };
-      
+
       setPolygons((prev) => [...prev, newRegion]);
       setCurrentRegion(null);
       setCurrentLabel("");
@@ -536,18 +637,18 @@ export default function EnhancedMistralUploadPage() {
     const stage = e.target.getStage();
     const pos = stage.getPointerPosition();
     if (!pos) return;
-    
+
     // Convert to original coordinates
     const originalPos = {
       x: pos.x / scaleX,
       y: pos.y / scaleY,
     };
-    
+
     const region = polygons[regionIdx];
     const points = region.polygon;
     let minDistance = Infinity;
     let insertIndex = -1;
-    
+
     for (let i = 0; i < points.length; i++) {
       const nextIdx = (i + 1) % points.length;
       const p1 = points[i];
@@ -558,7 +659,7 @@ export default function EnhancedMistralUploadPage() {
         insertIndex = nextIdx;
       }
     }
-    
+
     if (insertIndex !== -1) {
       setPolygons((prev) => {
         const updated = [...prev];
@@ -579,10 +680,7 @@ export default function EnhancedMistralUploadPage() {
     if (l2 === 0) return dist2(p, v);
     const t = Math.max(
       0,
-      Math.min(
-        1,
-        ((p.x - v.x) * (w.x - v.x) + (p.y - v.y) * (w.y - v.y)) / l2
-      )
+      Math.min(1, ((p.x - v.x) * (w.x - v.x) + (p.y - v.y) * (w.y - v.y)) / l2)
     );
     const projection = {
       x: v.x + t * (w.x - v.x),
@@ -591,16 +689,17 @@ export default function EnhancedMistralUploadPage() {
     return dist2(p, projection);
   };
 
-  const dist2 = (
-    v: { x: number; y: number },
-    w: { x: number; y: number }
-  ) => {
+  const dist2 = (v: { x: number; y: number }, w: { x: number; y: number }) => {
     return Math.pow(v.x - w.x, 2) + Math.pow(v.y - w.y, 2);
   };
 
   // Label selection change
   useEffect(() => {
-    if (step === "labeling" && selectedRegionIndex !== null && polygons[selectedRegionIndex]) {
+    if (
+      step === "labeling" &&
+      selectedRegionIndex !== null &&
+      polygons[selectedRegionIndex]
+    ) {
       setCurrentLabel(polygons[selectedRegionIndex].label || "");
       setCurrentIngredientSuggestions([]);
     }
@@ -706,9 +805,18 @@ export default function EnhancedMistralUploadPage() {
                   Our AI is analyzing your image
                 </p>
                 <div className="flex items-center justify-center gap-1">
-                  <div className="w-2 h-2 bg-blue-600 rounded-full animate-bounce" style={{animationDelay: '0ms'}}></div>
-                  <div className="w-2 h-2 bg-purple-600 rounded-full animate-bounce" style={{animationDelay: '150ms'}}></div>
-                  <div className="w-2 h-2 bg-blue-600 rounded-full animate-bounce" style={{animationDelay: '300ms'}}></div>
+                  <div
+                    className="w-2 h-2 bg-blue-600 rounded-full animate-bounce"
+                    style={{ animationDelay: "0ms" }}
+                  ></div>
+                  <div
+                    className="w-2 h-2 bg-purple-600 rounded-full animate-bounce"
+                    style={{ animationDelay: "150ms" }}
+                  ></div>
+                  <div
+                    className="w-2 h-2 bg-blue-600 rounded-full animate-bounce"
+                    style={{ animationDelay: "300ms" }}
+                  ></div>
                 </div>
               </div>
               {processTime !== null && (
@@ -729,8 +837,18 @@ export default function EnhancedMistralUploadPage() {
               {!dishNameConfirmed ? (
                 <div className="flex flex-col gap-3">
                   <label className="text-base font-semibold text-gray-700 flex items-center gap-2">
-                    <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                    <svg
+                      className="w-5 h-5 text-blue-600"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+                      />
                     </svg>
                     What's the name of this dish?
                   </label>
@@ -755,26 +873,25 @@ export default function EnhancedMistralUploadPage() {
                         }}
                         className="text-base placeholder:text-sm sm:placeholder:text-base"
                       />
-                      {dishName.trim() &&
-                        currentDishSuggestions.length > 0 && (
-                          <CommandList>
-                            <CommandEmpty>No results found.</CommandEmpty>
-                            <CommandGroup>
-                              {currentDishSuggestions.map((dish) => (
-                                <CommandItem
-                                  key={dish}
-                                  onSelect={() => {
-                                    setDishName(dish);
-                                    setCurrentDishSuggestions([]);
-                                  }}
-                                  className="cursor-pointer hover:bg-blue-50"
-                                >
-                                  {dish}
-                                </CommandItem>
-                              ))}
-                            </CommandGroup>
-                          </CommandList>
-                        )}
+                      {dishName.trim() && currentDishSuggestions.length > 0 && (
+                        <CommandList>
+                          <CommandEmpty>No results found.</CommandEmpty>
+                          <CommandGroup>
+                            {currentDishSuggestions.map((dish) => (
+                              <CommandItem
+                                key={dish}
+                                onSelect={() => {
+                                  setDishName(dish);
+                                  setCurrentDishSuggestions([]);
+                                }}
+                                className="cursor-pointer hover:bg-blue-50"
+                              >
+                                {dish}
+                              </CommandItem>
+                            ))}
+                          </CommandGroup>
+                        </CommandList>
+                      )}
                     </Command>
                     <Button
                       onClick={() => {
@@ -792,8 +909,18 @@ export default function EnhancedMistralUploadPage() {
                 <div className="flex justify-between items-center">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center shadow-md">
-                      <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                      <svg
+                        className="w-6 h-6 text-white"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M5 13l4 4L19 7"
+                        />
                       </svg>
                     </div>
                     <h2 className="text-2xl font-bold text-gray-800">
@@ -822,8 +949,8 @@ export default function EnhancedMistralUploadPage() {
                 >
                   <div
                     className={`w-10 h-10 rounded-full flex items-center justify-center mr-3 transition-all duration-300 ${
-                      step === "segmenting" 
-                        ? "bg-gradient-to-br from-blue-500 to-purple-500 text-white shadow-lg scale-110" 
+                      step === "segmenting"
+                        ? "bg-gradient-to-br from-blue-500 to-purple-500 text-white shadow-lg scale-110"
                         : "bg-gray-200 text-gray-500"
                     }`}
                   >
@@ -831,9 +958,13 @@ export default function EnhancedMistralUploadPage() {
                   </div>
                   <span className="text-lg">Segment</span>
                 </div>
-                <div className={`w-16 h-1 rounded-full transition-all duration-300 ${
-                  step === "labeling" ? "bg-gradient-to-r from-blue-500 to-purple-500" : "bg-gray-200"
-                }`}></div>
+                <div
+                  className={`w-16 h-1 rounded-full transition-all duration-300 ${
+                    step === "labeling"
+                      ? "bg-gradient-to-r from-blue-500 to-purple-500"
+                      : "bg-gray-200"
+                  }`}
+                ></div>
                 <div
                   className={`flex items-center ${
                     step === "labeling"
@@ -843,8 +974,8 @@ export default function EnhancedMistralUploadPage() {
                 >
                   <div
                     className={`w-10 h-10 rounded-full flex items-center justify-center mr-3 transition-all duration-300 ${
-                      step === "labeling" 
-                        ? "bg-gradient-to-br from-blue-500 to-purple-500 text-white shadow-lg scale-110" 
+                      step === "labeling"
+                        ? "bg-gradient-to-br from-blue-500 to-purple-500 text-white shadow-lg scale-110"
                         : "bg-gray-200 text-gray-500"
                     }`}
                   >
@@ -899,38 +1030,37 @@ export default function EnhancedMistralUploadPage() {
                     </div>
 
                     <div className="flex flex-col gap-3">
-                      {currentRegion &&
-                        currentRegion.points.length >= 3 && (
-                          <Button
-                            onClick={() => {
-                              if (
-                                currentRegion &&
-                                currentRegion.points.length >= 3
-                              ) {
-                                setCurrentRegion({
-                                  ...currentRegion,
-                                  isComplete: true,
-                                });
-                              }
-                            }}
-                            className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 px-6 py-4 rounded-xl text-white font-semibold transition-all duration-200 flex items-center justify-center gap-3 shadow-md hover:shadow-lg"
+                      {currentRegion && currentRegion.points.length >= 3 && (
+                        <Button
+                          onClick={() => {
+                            if (
+                              currentRegion &&
+                              currentRegion.points.length >= 3
+                            ) {
+                              setCurrentRegion({
+                                ...currentRegion,
+                                isComplete: true,
+                              });
+                            }
+                          }}
+                          className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 px-6 py-4 rounded-xl text-white font-semibold transition-all duration-200 flex items-center justify-center gap-3 shadow-md hover:shadow-lg"
+                        >
+                          <svg
+                            className="w-6 h-6"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
                           >
-                            <svg
-                              className="w-6 h-6"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth="2"
-                                d="M5 13l4 4L19 7"
-                              />
-                            </svg>
-                            Complete Shape
-                          </Button>
-                        )}
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth="2"
+                              d="M5 13l4 4L19 7"
+                            />
+                          </svg>
+                          Complete Shape
+                        </Button>
+                      )}
 
                       {currentRegion?.isComplete && (
                         <div className="mt-4 border-t border-gray-200 pt-4">
@@ -1081,23 +1211,40 @@ export default function EnhancedMistralUploadPage() {
                   <>
                     <div className="p-5 bg-gradient-to-r from-gray-50 to-slate-50 rounded-xl w-full mb-4 border border-gray-200">
                       <h3 className="font-bold text-gray-800 mb-3 text-lg flex items-center gap-2">
-                        <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        <svg
+                          className="w-6 h-6 text-blue-600"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                          />
                         </svg>
                         Quick Guide
                       </h3>
                       <div className="space-y-2">
                         <p className="text-sm text-gray-600 flex items-start gap-2">
                           <span className="text-blue-600 font-bold">1.</span>
-                          <span>Click "New Segment" to draw around ingredients</span>
+                          <span>
+                            Click "New Segment" to draw around ingredients
+                          </span>
                         </p>
                         <p className="text-sm text-gray-600 flex items-start gap-2">
                           <span className="text-purple-600 font-bold">2.</span>
-                          <span>Select regions and use "Edit Segment" to refine shapes</span>
+                          <span>
+                            Select regions and use "Edit Segment" to refine
+                            shapes
+                          </span>
                         </p>
                         <p className="text-sm text-gray-600 flex items-start gap-2">
                           <span className="text-green-600 font-bold">3.</span>
-                          <span>Click "Finish Segment" when ready to label</span>
+                          <span>
+                            Click "Finish Segment" when ready to label
+                          </span>
                         </p>
                       </div>
                     </div>
@@ -1210,25 +1357,30 @@ export default function EnhancedMistralUploadPage() {
                     Labeling Mode
                   </h3>
                   <p className="text-base text-green-700">
-                    Select regions and add ingredient names to complete your dish analysis
+                    Select regions and add ingredient names to complete your
+                    dish analysis
                   </p>
-                  {selectedRegionIndex !== null && polygons[selectedRegionIndex] && (
-                    <div className="mt-3 inline-flex items-center gap-2 px-4 py-2 bg-green-100 rounded-full">
-                      <span className="text-sm font-semibold text-green-800">
-                        Editing: Ingredient #{selectedRegionIndex + 1}
-                      </span>
-                      {polygons[selectedRegionIndex].label && 
-                        <span className="text-sm text-green-600">• {polygons[selectedRegionIndex].label}</span>}
-                    </div>
-                  )}
+                  {selectedRegionIndex !== null &&
+                    polygons[selectedRegionIndex] && (
+                      <div className="mt-3 inline-flex items-center gap-2 px-4 py-2 bg-green-100 rounded-full">
+                        <span className="text-sm font-semibold text-green-800">
+                          Editing: Ingredient #{selectedRegionIndex + 1}
+                        </span>
+                        {polygons[selectedRegionIndex].label && (
+                          <span className="text-sm text-green-600">
+                            • {polygons[selectedRegionIndex].label}
+                          </span>
+                        )}
+                      </div>
+                    )}
                 </div>
                 <div className="flex flex-col gap-4">
                   <div className="flex gap-3 items-stretch">
                     <Command className="flex-grow shadow-sm rounded-xl border border-gray-200">
                       <CommandInput
                         placeholder={
-                          selectedRegionIndex !== null 
-                            ? "Find / Edit ingredient..." 
+                          selectedRegionIndex !== null
+                            ? "Find / Edit ingredient..."
                             : "Select region first"
                         }
                         value={currentLabel}
@@ -1237,9 +1389,7 @@ export default function EnhancedMistralUploadPage() {
                           if (search.trim()) {
                             setCurrentIngredientSuggestions(
                               commonIngredients.filter((ing) =>
-                                ing
-                                  .toLowerCase()
-                                  .includes(search.toLowerCase())
+                                ing.toLowerCase().includes(search.toLowerCase())
                               )
                             );
                           } else {
@@ -1275,8 +1425,7 @@ export default function EnhancedMistralUploadPage() {
                         if (selectedRegionIndex !== null && currentLabel) {
                           setPolygons((prev) => {
                             const updated = [...prev];
-                            updated[selectedRegionIndex].label =
-                              currentLabel;
+                            updated[selectedRegionIndex].label = currentLabel;
                             return updated;
                           });
                           setCurrentLabel("");
@@ -1289,7 +1438,8 @@ export default function EnhancedMistralUploadPage() {
                       className={`px-6 h-[52px] rounded-xl transition-all duration-200 font-semibold ${
                         selectedRegionIndex === null || !currentLabel.trim()
                           ? "bg-gray-300 text-gray-500"
-                          : polygons[selectedRegionIndex]?.label === currentLabel
+                          : polygons[selectedRegionIndex]?.label ===
+                            currentLabel
                           ? "bg-gray-400 text-gray-600"
                           : "bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white shadow-md hover:shadow-lg"
                       } flex items-center gap-3`}
@@ -1307,7 +1457,10 @@ export default function EnhancedMistralUploadPage() {
                           d="M5 13l4 4L19 7"
                         />
                       </svg>
-                      {selectedRegionIndex !== null && polygons[selectedRegionIndex]?.label === currentLabel ? "Update" : "Apply"}
+                      {selectedRegionIndex !== null &&
+                      polygons[selectedRegionIndex]?.label === currentLabel
+                        ? "Update"
+                        : "Apply"}
                     </Button>
                   </div>
                   <div className="flex flex-col sm:flex-row gap-3">
@@ -1360,9 +1513,9 @@ export default function EnhancedMistralUploadPage() {
             <div className="relative rounded-2xl overflow-hidden shadow-2xl bg-gradient-to-br from-gray-100 to-gray-200 p-1">
               <div className="rounded-2xl overflow-hidden bg-white">
                 {konvaImg && (
-                  <Stage 
-                    width={width} 
-                    height={height} 
+                  <Stage
+                    width={width}
+                    height={height}
                     onClick={handleStageClick}
                     onTap={handleStageClick}
                     ref={stageRef}
@@ -1375,7 +1528,11 @@ export default function EnhancedMistralUploadPage() {
                     }}
                   >
                     <Layer>
-                      <KonvaImage image={konvaImg} width={width} height={height} />
+                      <KonvaImage
+                        image={konvaImg}
+                        width={width}
+                        height={height}
+                      />
                     </Layer>
                     <Layer listening={!isDrawingMode}>
                       {polygons.map((region, regionIdx) => (
@@ -1451,7 +1608,7 @@ export default function EnhancedMistralUploadPage() {
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
-                      strokeWidth="2"
+                      strokeWidth={2}
                       d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
                     />
                   </svg>
@@ -1460,8 +1617,18 @@ export default function EnhancedMistralUploadPage() {
               </h2>
               {polygons.length === 0 ? (
                 <div className="p-8 bg-gradient-to-r from-gray-50 to-slate-50 rounded-xl text-center border border-gray-200">
-                  <svg className="w-16 h-16 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                  <svg
+                    className="w-16 h-16 text-gray-300 mx-auto mb-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+                    />
                   </svg>
                   <p className="text-gray-500 text-lg font-medium">
                     No ingredients found yet
@@ -1507,15 +1674,35 @@ export default function EnhancedMistralUploadPage() {
                       <div className="ml-9 mt-2">
                         {region.label ? (
                           <span className="inline-flex items-center gap-2 px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-medium">
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                            <svg
+                              className="w-4 h-4"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M5 13l4 4L19 7"
+                              />
                             </svg>
                             {region.label}
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-2 px-3 py-1 bg-red-100 text-red-600 rounded-full text-sm font-medium">
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            <svg
+                              className="w-4 h-4"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                              />
                             </svg>
                             Unlabeled
                           </span>
