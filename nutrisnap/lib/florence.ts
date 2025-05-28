@@ -1,5 +1,6 @@
 import decompress from 'decompress';
 import simplify from 'simplify-js';
+import pLimit from 'p-limit';
 
 const FLORENCE_URL = 'https://ai.api.nvidia.com/v1/vlm/microsoft/florence-2';
 const ASSETS_URL = 'https://api.nvcf.nvidia.com/v2/nvcf/assets';
@@ -12,7 +13,7 @@ export async function processFlorenceSegmentation(base64: string, items: string[
 
   const imageBuffer = Buffer.from(base64, 'base64');
 
-  //Register asset
+  // Register asset
   const assetMeta = await fetch(ASSETS_URL, {
     method: 'POST',
     headers: {
@@ -30,7 +31,7 @@ export async function processFlorenceSegmentation(base64: string, items: string[
   const uploadUrl = assetMetaJson.uploadUrl;
   const assetId = assetMetaJson.assetId;
 
-  //Upload image data
+  // Upload image data
   await fetch(uploadUrl, {
     method: 'PUT',
     headers: {
@@ -41,9 +42,10 @@ export async function processFlorenceSegmentation(base64: string, items: string[
   });
 
   const allPolygons: any[] = [];
+  const limit = pLimit(3); // Limit to 3 concurrent segmentations
 
-  //Segment each item using F2 in parallel
-  await Promise.all(items.map(async (item) => {
+  // Define segmentation task per item
+  const tasks = items.map((item) => limit(async () => {
     const content = `<REFERRING_EXPRESSION_SEGMENTATION>${item}<img src="data:image/jpeg;asset_id,${assetId}" />`;
 
     const response = await fetch(FLORENCE_URL, {
@@ -62,8 +64,8 @@ export async function processFlorenceSegmentation(base64: string, items: string[
       }),
     });
 
-    const contentType = response.headers.get('content-type');
     let polys = [];
+    const contentType = response.headers.get('content-type');
 
     if (contentType?.includes('application/json')) {
       const data = await response.json();
@@ -87,11 +89,12 @@ export async function processFlorenceSegmentation(base64: string, items: string[
           rawPoints.push({ x: flat[i], y: flat[i + 1] });
         }
 
-        const simplified = simplify(rawPoints, 15, false); //adjust tolerance for vertices
+        const simplified = flat.length > 30 ? simplify(rawPoints, 15, false) : rawPoints;
         allPolygons.push({ label: item, polygon: simplified });
       }
     }
   }));
 
+  await Promise.all(tasks);
   return allPolygons;
 }
