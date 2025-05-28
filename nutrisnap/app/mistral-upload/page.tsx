@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState, useEffect } from 'react';
-import { Stage, Layer, Image as KonvaImage, Line, Circle } from 'react-konva';
+import { Stage, Layer, Image as KonvaImage, Line, Circle, Text } from 'react-konva';
 import Konva from 'konva';
 
 interface Polygon {
@@ -142,6 +142,15 @@ export default function MistralUploadPage() {
                   fill="rgba(255,0,0,0.3)"
                   strokeWidth={2}
                   onClick={() => handleDelete(pIdx)}
+                />
+                <Text
+                  text={poly.label}
+                  x={poly.polygon[0].x * scaleX + 6}
+                  y={poly.polygon[0].y * scaleY - 18}
+                  fontSize={14}
+                  fill="black"
+                  stroke="black"
+                  strokeWidth={0.8}
                 />
                 {poly.polygon.map((pt, i) => (
                   <Circle
