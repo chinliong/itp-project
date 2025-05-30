@@ -2,6 +2,7 @@
 import { initializeApp, cert, getApps } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
+import { getStorage } from "firebase-admin/storage";
 
 // load your service-account JSON from env…
 const serviceAccount = {
@@ -19,12 +20,17 @@ const serviceAccount = {
 
 // Initialize the app once
 if (!getApps().length) {
-  initializeApp({ credential: cert(serviceAccount as any) });
+  initializeApp({
+    credential: cert(serviceAccount as any),
+    storageBucket: process.env.FIREBASE_STORAGE_BUCKET, // e.g. "nutrisnap-da3a3.appspot.com"
+  });
 }
 
 // Export auth and Firestore instances
 export const auth = getAuth();
 export const db   = getFirestore();
+export const adminStorage = getStorage();
+export const adminDb = getFirestore();
 
 // Optional helper to verify incoming ID tokens
 export const decodeIdToken = (token: string) =>

@@ -3,6 +3,7 @@ import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 import { getAnalytics, isSupported } from "firebase/analytics";
+import { getStorage } from "firebase/storage";
 
 // Your Firebase config (make sure these NEXT_PUBLIC_ vars are set in .env.local)
 const firebaseConfig = {
@@ -21,6 +22,7 @@ const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 // Export Auth & Firestore singletons bound to that app
 export const auth = getAuth(app);
 export const db   = getFirestore(app);
+export const storage = getStorage(app); // ✅ Ensure you export this if you use it
 
 // Optional: Analytics, only in browser and if supported
 if (typeof window !== "undefined") {

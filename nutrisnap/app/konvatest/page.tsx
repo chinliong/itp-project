@@ -520,6 +520,9 @@ const KonvaCanvas = dynamic(
                 setIsLoading(false);
                 return;
               }
+
+        
+
               const form = new FormData();
               form.append("image_file", blob, file.name);
               fetch("https://yugosaito4--sam-fastapi-serve.modal.run/segment", {
@@ -561,6 +564,57 @@ const KonvaCanvas = dynamic(
           );
         };
       };
+
+  const handleSubmitLabeledImage = async () => {
+  try {
+    if (!dishName || regions.length === 0) {
+      alert("⚠️ Please label at least one region and provide a dish name.");
+      return;
+    }
+
+    // Convert canvas to base64 image
+    const canvas = stageRef.current.getStage().toCanvas();
+    const base64Image = canvas.toDataURL("image/jpeg", 0.9);
+
+    // Prepare the payload
+    const payload = {
+      dishName,
+      imageBase64: base64Image,
+      regions: regions.map((r) => ({
+        label: r.label,
+        color: r.color,
+        points: r.points,
+      })),
+    };
+
+    // Send POST request to API
+    const res = await fetch("/api/upload", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+
+    if (!res.ok) {
+      const errText = await res.text(); // Extract error message from response
+      throw new Error(`Server responded with ${res.status}: ${errText}`);
+    }
+
+    const data = await res.json();
+    console.log("📤 Upload result:", data);
+
+    alert("✅ Submission successful!");
+  } catch (err: unknown) {
+    console.error("❌ Submit error:", err);
+
+    if (err instanceof Error) {
+      alert(`❌ Failed to submit labeled image: ${err.message}`);
+    } else {
+      alert("❌ Failed to submit labeled image. See console for details.");
+    }
+  }
+};
+
+
 
       const renderStepContent = () => {
         switch (step) {
@@ -1502,7 +1556,14 @@ const KonvaCanvas = dynamic(
                     </div>
                   )}
                 </div>
+                <Button
+  onClick={handleSubmitLabeledImage}
+  className="w-full mt-6 py-4 text-lg bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white rounded-xl shadow-md hover:shadow-lg"
+>
+  Submit Dish with Ingredients
+</Button>
               </div>
+              
             );
         }
       };
@@ -1566,6 +1627,8 @@ const getDistinctColor = () => {
 
 export default function DrawingPage() {
   const router = useRouter();
+
+  
 
   return (
     <main className="min-h-screen flex flex-col items-center justify-start p-6 bg-gradient-to-br from-slate-50 via-gray-50 to-slate-100">
