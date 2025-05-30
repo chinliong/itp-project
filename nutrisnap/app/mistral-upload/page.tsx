@@ -1,4 +1,7 @@
+/* eslint-disable react/no-unescaped-entities */
+
 'use client'
+
 import React, { useEffect, useRef, useState, memo, useMemo } from "react";
 import {
   Stage,
