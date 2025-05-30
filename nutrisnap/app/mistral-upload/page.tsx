@@ -1,8 +1,4 @@
-/* eslint-disable react/no-unescaped-entities */
-
-"use client";
-
-import React, { useRef, useState, useEffect, memo, useMemo } from "react";
+import React, { useEffect, useRef, useState, memo, useMemo } from "react";
 import {
   Stage,
   Layer,
@@ -398,6 +394,11 @@ export default function EnhancedMistralUploadPage() {
   // Region ID counter
   const regionIdCounterRef = useRef(0);
   const stageRef = useRef<any>(null);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const generateRegionId = () => {
     regionIdCounterRef.current += 1;
@@ -871,7 +872,7 @@ export default function EnhancedMistralUploadPage() {
                     </span>
                     <span className="text-xs px-3 py-1 bg-white/80 rounded-full text-gray-600 shadow-sm">
                       PNG
-                    </span>
+                                          </span>
                     <span className="text-xs px-3 py-1 bg-white/80 rounded-full text-gray-600 shadow-sm">
                       HEIC
                     </span>
@@ -1432,277 +1433,255 @@ export default function EnhancedMistralUploadPage() {
                               strokeLinejoin="round"
                               strokeWidth="2"
                               d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                            />
-                          </svg>
-                          Delete Segment
-                        </Button>
-                      )}
-                    </div>
-                  </>
-                )}
-              </div>
-            )}
-
-            {step === "labeling" && (
-              <div className="w-full bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg p-6 border border-gray-100">
-                <div className="p-5 bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl w-full mb-4 border border-green-200">
-                  <h3 className="font-bold text-green-800 mb-2 flex items-center gap-3 text-lg">
-                    <div className="w-10 h-10 bg-green-600 rounded-full flex items-center justify-center">
-                      <svg
-                        className="w-6 h-6 text-white"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="2"
-                          d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"
-                        />
-                      </svg>
-                    </div>
-                    Labeling Mode
-                  </h3>
-                  <p className="text-base text-green-700">
-                    Select regions and add ingredient names to complete your
-                    dish analysis
-                  </p>
-                  {selectedRegionIndex !== null &&
-                    polygons[selectedRegionIndex] && (
-                      <div className="mt-3 inline-flex items-center gap-2 px-4 py-2 bg-green-100 rounded-full">
-                        <span className="text-sm font-semibold text-green-800">
-                          Editing: Ingredient #{selectedRegionIndex + 1}
-                        </span>
-                        {polygons[selectedRegionIndex].label && (
-                          <span className="text-sm text-green-600">
-                            • {polygons[selectedRegionIndex].label}
-                          </span>
-                        )}
-                      </div>
-                    )}
-                </div>
-                <div className="flex flex-col gap-4">
-                  <div className="flex gap-3 items-stretch">
-                    <Command className="flex-grow shadow-sm rounded-xl border border-gray-200 relative z-50">
-                      <CommandInput
-                        placeholder={
-                          selectedRegionIndex !== null
-                            ? "Find / Edit ingredient..."
-                            : "Select region first"
-                        }
-                        value={currentLabel}
-                        onValueChange={(search) => {
-                          setCurrentLabel(search);
-                          if (search.trim()) {
-                            setCurrentIngredientSuggestions(
-                              commonIngredients.filter((ing) =>
-                                ing.toLowerCase().includes(search.toLowerCase())
-                              )
-                            );
-                          } else {
-                            setCurrentIngredientSuggestions([]);
-                          }
-                        }}
-                        disabled={selectedRegionIndex === null}
-                        className="text-base h-[52px] placeholder:text-sm sm:placeholder:text-base"
-                      />
-                      {currentLabel.trim() &&
-                        currentIngredientSuggestions.length > 0 && (
-                          <CommandList>
-                            <CommandGroup>
-                              {currentIngredientSuggestions.map((ing) => (
-                                <CommandItem
-                                  key={ing}
-                                  onSelect={() => {
-                                    setCurrentLabel(ing);
-                                    setCurrentIngredientSuggestions([]);
-                                  }}
-                                  className="cursor-pointer hover:bg-green-50"
-                                >
-                                  {ing}
-                                </CommandItem>
-                              ))}
-                            </CommandGroup>
-                          </CommandList>
-                        )}
-                    </Command>
-                    <Button
-                      onClick={() => {
-                        if (selectedRegionIndex !== null && currentLabel) {
-                          setPolygons((prev) => {
-                            const updated = [...prev];
-                            updated[selectedRegionIndex].label = currentLabel;
-                            return updated;
-                          });
-                          setCurrentLabel("");
-                          setCurrentIngredientSuggestions([]);
-                        }
-                      }}
-                      disabled={
-                        selectedRegionIndex === null || !currentLabel.trim()
-                      }
-                      className={`px-6 h-[52px] rounded-xl transition-all duration-200 font-semibold ${
-                        selectedRegionIndex === null || !currentLabel.trim()
-                          ? "bg-gray-300 text-gray-500"
-                          : polygons[selectedRegionIndex]?.label ===
-                            currentLabel
-                          ? "bg-gray-400 text-gray-600"
-                          : "bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white shadow-md hover:shadow-lg"
-                      } flex items-center gap-3`}
-                    >
-                      <svg
-                        className="w-6 h-6"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="2"
-                          d="M5 13l4 4L19 7"
-                        />
-                      </svg>
-                      {selectedRegionIndex !== null &&
-                      polygons[selectedRegionIndex]?.label === currentLabel
-                        ? "Update"
-                        : "Apply"}
-                    </Button>
-                  </div>
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    <Button
-                      onClick={() => setStep("segmenting")}
-                      className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 px-6 py-3.5 rounded-xl text-white flex-1 transition-all duration-200 flex items-center justify-center gap-3 font-semibold shadow-md hover:shadow-lg"
-                    >
-                      <svg
-                        className="w-6 h-6"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="2"
-                          d="M11 17l-5-5m0 0l5-5m-5 5h12"
-                        />
-                      </svg>
-                      Back to Segmenting
-                    </Button>
-                    {selectedRegionIndex !== null && (
-                      <Button
-                        onClick={handleDeleteRegion}
-                        className="bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 px-6 py-3.5 rounded-xl text-white flex-1 transition-all duration-200 flex items-center justify-center gap-3 font-semibold shadow-md hover:shadow-lg"
-                      >
-                        <svg
-                          className="w-6 h-6"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth="2"
-                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
                           />
                         </svg>
                         Delete Segment
                       </Button>
                     )}
                   </div>
+                </>
+              )}
+            </div>
+          )}
+
+          {step === "labeling" && (
+            <div className="w-full bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg p-6 border border-gray-100">
+              <div className="p-5 bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl w-full mb-4 border border-green-200">
+                <h3 className="font-bold text-green-800 mb-2 flex items-center gap-3 text-lg">
+                  <div className="w-10 h-10 bg-green-600 rounded-full flex items-center justify-center">
+                    <svg
+                      className="w-6 h-6 text-white"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"
+                      />
+                    </svg>
+                  </div>
+                  Labeling Mode
+                </h3>
+                <p className="text-base text-green-700">
+                  Select regions and add ingredient names to complete your
+                  dish analysis
+                </p>
+                {selectedRegionIndex !== null &&
+                  polygons[selectedRegionIndex] && (
+                    <div className="mt-3 inline-flex items-center gap-2 px-4 py-2 bg-green-100 rounded-full">
+                      <span className="text-sm font-semibold text-green-800">
+                        Editing: Ingredient #{selectedRegionIndex + 1}
+                      </span>
+                      {polygons[selectedRegionIndex].label && (
+                        <span className="text-sm text-green-600">
+                          • {polygons[selectedRegionIndex].label}
+                        </span>
+                      )}
+                    </div>
+                  )}
+              </div>
+              <div className="flex flex-col gap-4">
+                <div className="flex gap-3 items-stretch">
+                  <Command className="flex-grow shadow-sm rounded-xl border border-gray-200 relative z-50">
+                    <CommandInput
+                      placeholder={
+                        selectedRegionIndex !== null
+                          ? "Find / Edit ingredient..."
+                          : "Select region first"
+                      }
+                      value={currentLabel}
+                      onValueChange={(search) => {
+                        setCurrentLabel(search);
+                        if (search.trim()) {
+                          setCurrentIngredientSuggestions(
+                            commonIngredients.filter((ing) =>
+                              ing.toLowerCase().includes(search.toLowerCase())
+                            )
+                          );
+                        } else {
+                          setCurrentIngredientSuggestions([]);
+                        }
+                      }}
+                      disabled={selectedRegionIndex === null}
+                      className="text-base h-[52px] placeholder:text-sm sm:placeholder:text-base"
+                    />
+                    {currentLabel.trim() &&
+                      currentIngredientSuggestions.length > 0 && (
+                        <CommandList>
+                          <CommandGroup>
+                            {currentIngredientSuggestions.map((ing) => (
+                              <CommandItem
+                                key={ing}
+                                onSelect={() => {
+                                  setCurrentLabel(ing);
+                                  setCurrentIngredientSuggestions([]);
+                                }}
+                                className="cursor-pointer hover:bg-green-50"
+                              >
+                                {ing}
+                              </CommandItem>
+                            ))}
+                          </CommandGroup>
+                        </CommandList>
+                      )}
+                  </Command>
+                  <Button
+                    onClick={() => {
+                      if (selectedRegionIndex !== null && currentLabel) {
+                        setPolygons((prev) => {
+                          const updated = [...prev];
+                          updated[selectedRegionIndex].label = currentLabel;
+                          return updated;
+                        });
+                        setCurrentLabel("");
+                        setCurrentIngredientSuggestions([]);
+                      }
+                    }}
+                    disabled={
+                      selectedRegionIndex === null || !currentLabel.trim()
+                    }
+                    className={`px-6 h-[52px] rounded-xl transition-all duration-200 font-semibold ${
+                      selectedRegionIndex === null || !currentLabel.trim()
+                        ? "bg-gray-300 text-gray-500"
+                        : polygons[selectedRegionIndex]?.label ===
+                          currentLabel
+                        ? "bg-gray-400 text-gray-600"
+                        : "bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white shadow-md hover:shadow-lg"
+                    } flex items-center gap-3`}
+                  >
+                    <svg
+                      className="w-6 h-6"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M5 13l4 4L19 7"
+                      />
+                    </svg>
+                    {selectedRegionIndex !== null &&
+                    polygons[selectedRegionIndex]?.label === currentLabel
+                      ? "Update"
+                      : "Apply"}
+                  </Button>
+                </div>
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <Button
+                    onClick={() => setStep("segmenting")}
+                    className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 px-6 py-3.5 rounded-xl text-white flex-1 transition-all duration-200 flex items-center justify-center gap-3 font-semibold shadow-md hover:shadow-lg"
+                  >
+                    <svg
+                      className="w-6 h-6"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M11 17l-5-5m0 0l5-5m-5 5h12"
+                      />
+                    </svg>
+                    Back to Segmenting
+                  </Button>
+                  {selectedRegionIndex !== null && (
+                    <Button
+                      onClick={handleDeleteRegion}
+                      className="bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 px-6 py-3.5 rounded-xl text-white flex-1 transition-all duration-200 flex items-center justify-center gap-3 font-semibold shadow-md hover:shadow-lg"
+                    >
+                      <svg
+                        className="w-6 h-6"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="2"
+                          d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                        />
+                      </svg>
+                      Delete Segment
+                    </Button>
+                  )}
                 </div>
               </div>
-            )}
+            </div>
+          )}
 
-            {/* Canvas */}
-            <div className="relative rounded-2xl overflow-hidden shadow-2xl bg-gradient-to-br from-gray-100 to-gray-200 p-1">
-              <div className="rounded-2xl overflow-hidden bg-white">
-                {konvaImg && (
-                  <Stage
-                    width={width}
-                    height={height}
-                    onClick={handleStageClick}
-                    onTap={handleStageClick}
-                    onTouchStart={(e: any) => {
-                      if (isDrawingMode || isEditingVertices) {
-                        e.evt?.preventDefault?.();
-                      }
-                    }}
-                    onTouchEnd={(e: any) => {
-                      if (isDrawingMode || isEditingVertices) {
-                        e.evt?.preventDefault?.();
-                      }
-                    }}
-                    onTouchMove={(e: any) => {
-                      if (
-                        isDrawingMode ||
-                        isEditingVertices ||
-                        selectedRegionIndex !== null
-                      ) {
-                        e.evt?.preventDefault?.();
-                      }
-                    }}
-                    ref={stageRef}
-                    style={{
-                      touchAction:
-                        isDrawingMode ||
-                        isEditingVertices ||
-                        selectedRegionIndex !== null
-                          ? "none"
-                          : "manipulation",
-                      cursor: isDrawingMode
-                        ? "crosshair"
-                        : isEditingVertices
-                        ? "cell"
-                        : "default",
-                      userSelect: "none",
-                      WebkitUserSelect: "none",
-                      WebkitTouchCallout: "none",
-                    }}
-                  >
-                    {/* Base image layer */}
-                    <Layer>
-                      <KonvaImage
-                        image={konvaImg}
-                        width={width}
-                        height={height}
-                        listening={false}
-                      />
-                    </Layer>
+          {/* Canvas */}
+          <div className="relative rounded-2xl overflow-hidden shadow-2xl bg-gradient-to-br from-gray-100 to-gray-200 p-1">
+            <div className="rounded-2xl overflow-hidden bg-white">
+              {isClient && konvaImg && (
+                <Stage
+                  width={width}
+                  height={height}
+                  onClick={handleStageClick}
+                  onTap={handleStageClick}
+                  onTouchStart={(e: any) => {
+                    if (isDrawingMode || isEditingVertices) {
+                      e.evt?.preventDefault?.();
+                    }
+                  }}
+                  onTouchEnd={(e: any) => {
+                    if (isDrawingMode || isEditingVertices) {
+                      e.evt?.preventDefault?.();
+                    }
+                  }}
+                  onTouchMove={(e: any) => {
+                    if (
+                      isDrawingMode ||
+                      isEditingVertices ||
+                      selectedRegionIndex !== null
+                    ) {
+                      e.evt?.preventDefault?.();
+                    }
+                  }}
+                  ref={stageRef}
+                  style={{
+                    touchAction:
+                      isDrawingMode ||
+                      isEditingVertices ||
+                      selectedRegionIndex !== null
+                        ? "none"
+                        : "manipulation",
+                    cursor: isDrawingMode
+                      ? "crosshair"
+                      : isEditingVertices
+                      ? "cell"
+                      : "default",
+                    userSelect: "none",
+                    WebkitUserSelect: "none",
+                    WebkitTouchCallout: "none",
+                  }}
+                >
+                  {/* Base image layer */}
+                  <Layer>
+                    <KonvaImage
+                      image={konvaImg}
+                      width={width}
+                      height={height}
+                      listening={false}
+                    />
+                  </Layer>
 
-                    {/* Polygon shapes layer - render non-selected first */}
-                    <Layer listening={!isDrawingMode}>
-                      {polygons.map(
-                        (region, regionIdx) =>
-                          selectedRegionIndex !== regionIdx && (
-                            <Region
-                              key={region.id}
-                              region={region}
-                              regionIdx={regionIdx}
-                              selectedRegionIndex={selectedRegionIndex}
-                              handleDragMove={handleDragMove}
-                              setSelectedRegionIndex={setSelectedRegionIndex}
-                              getPolygonCenter={getPolygonCenter}
-                              isEditingVertices={isEditingVertices}
-                              handleEdgeClick={handleEdgeClick}
-                              isDrawingMode={isDrawingMode}
-                              scaleX={scaleX}
-                              scaleY={scaleY}
-                            />
-                          )
-                      )}
-                    </Layer>
-
-                    {/* Selected polygon layer - render on top */}
-                    <Layer listening={!isDrawingMode}>
-                      {selectedRegionIndex !== null &&
-                        polygons[selectedRegionIndex] && (
+                  {/* Polygon shapes layer - render non-selected first */}
+                  <Layer listening={!isDrawingMode}>
+                    {polygons.map(
+                      (region, regionIdx) =>
+                        selectedRegionIndex !== regionIdx && (
                           <Region
-                            key={`selected-${polygons[selectedRegionIndex].id}`}
-                            region={polygons[selectedRegionIndex]}
-                            regionIdx={selectedRegionIndex}
+                            key={region.id}
+                            region={region}
+                            regionIdx={regionIdx}
                             selectedRegionIndex={selectedRegionIndex}
                             handleDragMove={handleDragMove}
                             setSelectedRegionIndex={setSelectedRegionIndex}
@@ -1713,178 +1692,200 @@ export default function EnhancedMistralUploadPage() {
                             scaleX={scaleX}
                             scaleY={scaleY}
                           />
-                        )}
-                    </Layer>
+                        )
+                    )}
+                  </Layer>
 
-                    {/* Drawing mode overlay layer */}
-                    <Layer>
-                      {isDrawingMode && (
-                        <Rect
-                          width={width}
-                          height={height}
-                          fill="transparent"
-                          onClick={handleStageClick}
-                          onTap={handleStageClick}
-                          listening={isDrawingMode}
+                  {/* Selected polygon layer - render on top */}
+                  <Layer listening={!isDrawingMode}>
+                    {selectedRegionIndex !== null &&
+                      polygons[selectedRegionIndex] && (
+                        <Region
+                          key={`selected-${polygons[selectedRegionIndex].id}`}
+                          region={polygons[selectedRegionIndex]}
+                          regionIdx={selectedRegionIndex}
+                          selectedRegionIndex={selectedRegionIndex}
+                          handleDragMove={handleDragMove}
+                          setSelectedRegionIndex={setSelectedRegionIndex}
+                          getPolygonCenter={getPolygonCenter}
+                          isEditingVertices={isEditingVertices}
+                          handleEdgeClick={handleEdgeClick}
+                          isDrawingMode={isDrawingMode}
+                          scaleX={scaleX}
+                          scaleY={scaleY}
                         />
                       )}
-                      {currentRegion && currentRegion.points.length > 0 && (
-                        <>
-                          <Line
-                            points={currentRegion.points.flatMap((p) => [
-                              p.x * scaleX,
-                              p.y * scaleY,
-                            ])}
+                  </Layer>
+
+                  {/* Drawing mode overlay layer */}
+                  <Layer>
+                    {isDrawingMode && (
+                      <Rect
+                        width={width}
+                        height={height}
+                        fill="transparent"
+                        onClick={handleStageClick}
+                        onTap={handleStageClick}
+                        listening={isDrawingMode}
+                      />
+                    )}
+                    {currentRegion && currentRegion.points.length > 0 && (
+                      <>
+                        <Line
+                          points={currentRegion.points.flatMap((p) => [
+                            p.x * scaleX,
+                            p.y * scaleY,
+                          ])}
+                          stroke={currentRegion.color}
+                          strokeWidth={3}
+                          dash={[8, 4]}
+                          listening={false}
+                          perfectDrawEnabled={false}
+                        />
+                        {currentRegion.points.map((point, idx) => (
+                          <Circle
+                            key={`current-point-${idx}`}
+                            x={point.x * scaleX}
+                            y={point.y * scaleY}
+                            radius={Math.max(
+                              4,
+                              Math.min(8, 6 / Math.min(scaleX, scaleY))
+                            )}
+                            fill="white"
                             stroke={currentRegion.color}
-                            strokeWidth={3}
-                            dash={[8, 4]}
+                            strokeWidth={2}
                             listening={false}
                             perfectDrawEnabled={false}
                           />
-                          {currentRegion.points.map((point, idx) => (
-                            <Circle
-                              key={`current-point-${idx}`}
-                              x={point.x * scaleX}
-                              y={point.y * scaleY}
-                              radius={Math.max(
-                                4,
-                                Math.min(8, 6 / Math.min(scaleX, scaleY))
-                              )}
-                              fill="white"
-                              stroke={currentRegion.color}
-                              strokeWidth={2}
-                              listening={false}
-                              perfectDrawEnabled={false}
-                            />
-                          ))}
-                        </>
-                      )}
-                    </Layer>
-                  </Stage>
-                )}
-              </div>
-            </div>
-
-            {/* Ingredients List */}
-            <div className="w-full bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg p-6 border border-gray-100">
-              <h2 className="font-bold text-xl mb-5 text-gray-800 border-b border-gray-200 pb-3 flex items-center gap-3">
-                <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-emerald-500 rounded-full flex items-center justify-center shadow-md">
-                  <svg
-                    className="w-6 h-6 text-white"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2v2M4 7h16"
-                    />
-                  </svg>
-                </div>
-                Ingredients in {dishName || "this dish"}
-              </h2>
-              {polygons.length === 0 ? (
-                <div className="p-8 bg-gradient-to-r from-gray-50 to-slate-50 rounded-xl text-center border border-gray-200">
-                  <svg
-                    className="w-16 h-16 text-gray-300 mx-auto mb-4"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M4 7h16"
-                    />
-                  </svg>
-                  <p className="text-gray-500 text-lg font-medium">
-                    No ingredients found yet
-                  </p>
-                  <p className="text-sm text-gray-400 mt-2">
-                    Upload an image to get started with AI detection
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {polygons.map((region, idx) => (
-                    <div
-                      key={region.id}
-                      className={`border-2 p-4 rounded-xl cursor-pointer transition-all duration-200 ${
-                        selectedRegionIndex === idx
-                          ? "border-amber-400 bg-gradient-to-r from-amber-50 to-yellow-50 shadow-md transform scale-[1.02]"
-                          : "border-gray-200 bg-gray-50 hover:bg-gray-100 hover:border-gray-300"
-                      }`}
-                      onClick={() => {
-                        setSelectedRegionIndex(idx);
-                        if (step === "labeling") {
-                          setCurrentLabel(region.label || "");
-                          setCurrentIngredientSuggestions([]);
-                        }
-                      }}
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                          <div
-                            className="w-6 h-6 rounded-full shadow-inner"
-                            style={{ backgroundColor: region.color }}
-                          ></div>
-                          <strong className="text-gray-700 text-lg">
-                            Ingredient #{idx + 1}
-                          </strong>
-                        </div>
-                        {selectedRegionIndex === idx && (
-                          <div className="px-3 py-1 bg-amber-100 text-amber-700 text-xs font-semibold rounded-full">
-                            Selected
-                          </div>
-                        )}
-                      </div>
-                      <div className="ml-9 mt-2">
-                        {region.label ? (
-                          <span className="inline-flex items-center gap-2 px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-medium">
-                            <svg
-                              className="w-4 h-4"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M5 13l4 4L19 7"
-                              />
-                            </svg>
-                            {region.label}
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-2 px-3 py-1 bg-red-100 text-red-600 rounded-full text-sm font-medium">
-                            <svg
-                              className="w-4 h-4"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                              />
-                            </svg>
-                            Unlabeled
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                        ))}
+                      </>
+                    )}
+                  </Layer>
+                </Stage>
               )}
             </div>
           </div>
-        );
+
+          {/* Ingredients List */}
+          <div className="w-full bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg p-6 border border-gray-100">
+            <h2 className="font-bold text-xl mb-5 text-gray-800 border-b border-gray-200 pb-3 flex items-center gap-3">
+              <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-emerald-500 rounded-full flex items-center justify-center shadow-md">
+                <svg
+                  className="w-6 h-6 text-white"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2v2M4 7h16"
+                  />
+                </svg>
+              </div>
+              Ingredients in {dishName || "this dish"}
+            </h2>
+            {polygons.length === 0 ? (
+              <div className="p-8 bg-gradient-to-r from-gray-50 to-slate-50 rounded-xl text-center border border-gray-200">
+                <svg
+                  className="w-16 h-16 text-gray-300 mx-auto mb-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M4 7h16"
+                  />
+                </svg>
+                <p className="text-gray-500 text-lg font-medium">
+                  No ingredients found yet
+                </p>
+                <p className="text-sm text-gray-400 mt-2">
+                  Upload an image to get started with AI detection
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {polygons.map((region, idx) => (
+                  <div
+                    key={region.id}
+                    className={`border-2 p-4 rounded-xl cursor-pointer transition-all duration-200 ${
+                      selectedRegionIndex === idx
+                        ? "border-amber-400 bg-gradient-to-r from-amber-50 to-yellow-50 shadow-md transform scale-[1.02]"
+                        : "border-gray-200 bg-gray-50 hover:bg-gray-100 hover:border-gray-300"
+                    }`}
+                    onClick={() => {
+                      setSelectedRegionIndex(idx);
+                      if (step === "labeling") {
+                        setCurrentLabel(region.label || "");
+                        setCurrentIngredientSuggestions([]);
+                      }
+                    }}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div
+                          className="w-6 h-6 rounded-full shadow-inner"
+                          style={{ backgroundColor: region.color }}
+                        ></div>
+                        <strong className="text-gray-700 text-lg">
+                          Ingredient #{idx + 1}
+                        </strong>
+                      </div>
+                      {selectedRegionIndex === idx && (
+                        <div className="px-3 py-1 bg-amber-100 text-amber-700 text-xs font-semibold rounded-full">
+                          Selected
+                        </div>
+                      )}
+                    </div>
+                    <div className="ml-9 mt-2">
+                      {region.label ? (
+                        <span className="inline-flex items-center gap-2 px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-medium">
+                          <svg
+                            className="w-4 h-4"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M5 13l4 4L19 7"
+                            />
+                          </svg>
+                          {region.label}
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-2 px-3 py-1 bg-red-100 text-red-600 rounded-full text-sm font-medium">
+                          <svg
+                            className="w-4 h-4"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                            />
+                          </svg>
+                          Unlabeled
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      );
     }
   };
 
