@@ -36,7 +36,7 @@ export default function LoginPage() {
         throw new Error(`Login failed: ${text}`);
       }
 
-      router.push("/konvatest");
+      router.push("/mistral-upload");
     } catch (err: any) {
       console.error("💥 Login error:", err);
       if (err.name === "ZodError") {
