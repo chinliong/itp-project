@@ -16,7 +16,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 // test
-// Define singaporeDishes and commonIngredients globally or import them
+// Define singaporeDishes and commonIngredients globally or import the
 const singaporeDishes = [
   "Chicken Rice",
   "Chilli Crab",
