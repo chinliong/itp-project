@@ -2,18 +2,13 @@
 
 "use client";
 
-import React, { useRef, useState, useEffect, memo, useMemo } from "react";
-import {
-  Stage,
-  Layer,
-  Image as KonvaImage,
-  Line,
-  Circle,
-  Text,
-  Rect,
-} from "react-konva";
+import dynamic from "next/dynamic";
+import React, { useCallback, useRef, useState, useEffect, memo, useMemo } from "react";
 import Konva from "konva";
 import LogoutButton from "@/components/LogoutButton";
+import { Stage, Layer, Line, Circle, Text, Rect, Image as KonvaImage } from 'react-konva';
+
+
 
 interface Polygon {
   id: string;
@@ -216,6 +211,9 @@ const getDistinctColor = (): string => {
   }
 };
 
+
+
+
 // Region component for polygon rendering
 const Region = memo(
   ({
@@ -399,10 +397,10 @@ export default function EnhancedMistralUploadPage() {
   const regionIdCounterRef = useRef(0);
   const stageRef = useRef<any>(null);
 
-  const generateRegionId = () => {
-    regionIdCounterRef.current += 1;
-    return `region-${Date.now()}-${regionIdCounterRef.current}`;
-  };
+  const generateRegionId = useCallback(() => {
+  regionIdCounterRef.current += 1;
+  return `region-${Date.now()}-${regionIdCounterRef.current}`;
+}, []);
 
   // Helper functions
   const getPolygonCenter = (
@@ -523,66 +521,73 @@ export default function EnhancedMistralUploadPage() {
   }, [imageURL]);
 
   // API calls
-  const handleUpload = async () => {
-    if (!file) return;
+const handleUpload = useCallback(async () => {
+  if (!file) return;
 
-    const reader = new FileReader();
-    reader.onloadend = async () => {
-      const base64String = (reader.result as string).split(",")[1];
-      setLoading(true);
-      setProcessTime(null);
-      const startTime = performance.now();
+  const reader = new FileReader();
+  reader.onloadend = async () => {
+    const base64String = (reader.result as string).split(",")[1];
+    setLoading(true);
+    setProcessTime(null);
+    const startTime = performance.now();
 
-      try {
-        const mistralRes = await fetch("/api/mistral-detect", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ image: base64String }),
-        });
-        const { items } = await mistralRes.json();
+    try {
+      const mistralRes = await fetch("/api/mistral-detect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: base64String }),
+      });
+      const { items } = await mistralRes.json();
 
-        const florenceRes = await fetch("/api/florence-segment", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ image: base64String, items }),
-        });
-        const { polygons: apiPolygons } = await florenceRes.json();
+      const florenceRes = await fetch("/api/florence-segment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: base64String, items }),
+      });
+      const { polygons: apiPolygons } = await florenceRes.json();
 
-        // Clear colors before generating new regions
-        usedColors.clear();
+      usedColors.clear();
 
-        // Convert API polygons to our format - scale them to canvas coordinates
-        const formattedPolygons: Polygon[] = (apiPolygons || []).map(
-          (poly: any) => ({
-            id: generateRegionId(),
-            label: poly.label || "",
-            polygon: poly.polygon || [],
-            color: getDistinctColor(),
-          })
-        );
+      const formattedPolygons: Polygon[] = (apiPolygons || []).map(
+        (poly: any) => ({
+          id: generateRegionId(),
+          label: poly.label || "",
+          polygon: poly.polygon || [],
+          color: getDistinctColor(),
+        })
+      );
 
-        setPolygons(formattedPolygons);
-        setStep("segmenting");
+      setPolygons(formattedPolygons);
+      setStep("segmenting");
 
-        const endTime = performance.now();
-        setProcessTime((endTime - startTime) / 1000);
-      } catch (err) {
-        console.error("Upload failed", err);
-        setPolygons([]);
-        setStep("segmenting");
-      } finally {
-        setLoading(false);
-      }
-    };
-    reader.readAsDataURL(file);
+      const endTime = performance.now();
+      setProcessTime((endTime - startTime) / 1000);
+    } catch (err) {
+      console.error("Upload failed", err);
+      setPolygons([]);
+      setStep("segmenting");
+    } finally {
+      setLoading(false);
+    }
   };
+
+  reader.readAsDataURL(file);
+}, [
+  file,
+  setLoading,
+  setProcessTime,
+  setStep,
+  setPolygons,
+  generateRegionId,
+]);
+
 
   // Auto-upload when file is selected
   useEffect(() => {
     if (file && step === "processing") {
       handleUpload();
     }
-  }, [file, step]);
+  }, [handleUpload, file, step]);
 
   // Drawing and editing functions
   const startNewPolygon = () => {
@@ -816,6 +821,56 @@ export default function EnhancedMistralUploadPage() {
   const dist2 = (v: { x: number; y: number }, w: { x: number; y: number }) => {
     return Math.pow(v.x - w.x, 2) + Math.pow(v.y - w.y, 2);
   };
+
+  
+  const handleSubmitLabeledImage = async () => {
+  try {
+    if (!dishName || Region.length === 0) {
+      alert("⚠️ Please label at least one region and provide a dish name.");
+      return;
+    }
+
+    // Convert canvas to base64 image
+    const canvas = stageRef.current.getStage().toCanvas();
+    const base64Image = canvas.toDataURL("image/jpeg", 0.9);
+
+    // Prepare the payload
+    const payload = {
+      dishName,
+      imageBase64: base64Image,
+      regions: polygons.map((r) => ({
+        label: r.label,
+        color: r.color,
+        points: r.polygon,
+      })),
+    };
+
+    // Send POST request to API
+    const res = await fetch("/api/upload", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+
+    if (!res.ok) {
+      const errText = await res.text(); // Extract error message from response
+      throw new Error(`Server responded with ${res.status}: ${errText}`);
+    }
+
+    const data = await res.json();
+    console.log("📤 Upload result:", data);
+
+    alert("✅ Submission successful!");
+  } catch (err: unknown) {
+    console.error("❌ Submit error:", err);
+
+    if (err instanceof Error) {
+      alert(`❌ Failed to submit labeled image: ${err.message}`);
+    } else {
+      alert("❌ Failed to submit labeled image. See console for details.");
+    }
+  }
+};
 
   const renderStepContent = () => {
     switch (step) {
@@ -1883,10 +1938,18 @@ export default function EnhancedMistralUploadPage() {
                 </div>
               )}
             </div>
+            <Button
+              onClick={handleSubmitLabeledImage}
+              className="w-full mt-6 py-4 text-lg bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white rounded-xl shadow-md hover:shadow-lg"
+            >
+              Submit Dish with Ingredients
+            </Button>
           </div>
         );
     }
   };
+
+
 
   return (
     <main className="min-h-screen flex flex-col items-center justify-start p-6 bg-gradient-to-br from-slate-50 via-gray-50 to-slate-100">
