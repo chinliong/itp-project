@@ -3,27 +3,12 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import React, {
-  useCallback,
-  useRef,
-  useState,
-  useEffect,
-  memo,
-  useMemo,
-} from "react";
-// IMPORTANT: If you were importing Konva directly here, remove it.
-// react-konva components should handle the Konva instances internally
-// when loaded dynamically with ssr: false.
-// If you truly need access to Konva's global objects/types,
-// consider importing them dynamically or within a useEffect hook.
-// For example:
-// import type KonvaTypes from 'konva'; // For types only
-// let KonvaCore: typeof KonvaTypes | null = null;
-// if (typeof window !== 'undefined') {
-//   KonvaCore = require('konva');
-// }
-
+import React, { useCallback, useRef, useState, useEffect, memo, useMemo } from "react";
+import Konva from "konva";
 import LogoutButton from "@/components/LogoutButton";
+import { Stage, Layer, Line, Circle, Text, Rect, Image as KonvaImage } from 'react-konva';
+
+
 
 interface Polygon {
   id: string;
@@ -94,9 +79,7 @@ const Command = ({
 }: {
   children: React.ReactNode;
   className?: string;
-}) => (
-  <div className={`relative z-[9998] ${className}`}>{children}</div>
-);
+}) => <div className={`relative z-[9998] ${className}`}>{children}</div>;
 
 const CommandInput = ({
   placeholder,
@@ -228,36 +211,8 @@ const getDistinctColor = (): string => {
   }
 };
 
-// Dynamically import Konva components with ssr: false
-// Ensure these are the *only* imports from 'react-konva' and 'konva' at the top level
-const Stage = dynamic(
-  () => import("react-konva").then((mod) => mod.Stage),
-  { ssr: false }
-);
-const Layer = dynamic(
-  () => import("react-konva").then((mod) => mod.Layer),
-  { ssr: false }
-);
-const Line = dynamic(
-  () => import("react-konva").then((mod) => mod.Line),
-  { ssr: false }
-);
-const Circle = dynamic(
-  () => import("react-konva").then((mod) => mod.Circle),
-  { ssr: false }
-);
-const Text = dynamic(
-  () => import("react-konva").then((mod) => mod.Text),
-  { ssr: false }
-);
-const Rect = dynamic(
-  () => import("react-konva").then((mod) => mod.Rect),
-  { ssr: false }
-);
-const KonvaImage = dynamic(
-  () => import("react-konva").then((mod) => mod.Image),
-  { ssr: false }
-);
+
+
 
 // Region component for polygon rendering
 const Region = memo(
@@ -443,9 +398,9 @@ export default function EnhancedMistralUploadPage() {
   const stageRef = useRef<any>(null);
 
   const generateRegionId = useCallback(() => {
-    regionIdCounterRef.current += 1;
-    return `region-${Date.now()}-${regionIdCounterRef.current}`;
-  }, []);
+  regionIdCounterRef.current += 1;
+  return `region-${Date.now()}-${regionIdCounterRef.current}`;
+}, []);
 
   // Helper functions
   const getPolygonCenter = (
@@ -470,7 +425,8 @@ export default function EnhancedMistralUploadPage() {
       typeof window !== "undefined" ? window.innerWidth : 1024;
     const safeMargin = 32;
     const maxAllowedWidth = Math.min(800, screenWidth - safeMargin);
-    const scale = maxAllowedWidth / Math.max(originalSize.width, originalSize.height);
+    const scale =
+      maxAllowedWidth / Math.max(originalSize.width, originalSize.height);
     const width = Math.round(originalSize.width * scale);
     const height = Math.round(originalSize.height * scale);
 
@@ -500,8 +456,6 @@ export default function EnhancedMistralUploadPage() {
   useEffect(() => {
     if (stageRef.current) {
       const stage = stageRef.current.getStage();
-      // Ensure batchDraw is called within the client context.
-      // Dynamic imports should already handle this.
       stage.batchDraw();
     }
   }, [isDrawingMode, isEditingVertices, step]);
@@ -527,111 +481,106 @@ export default function EnhancedMistralUploadPage() {
       setStep("processing");
       setLoading(true);
 
-      // Ensure window.Image is only accessed in the browser
-      if (typeof window !== "undefined") {
-        const img = new window.Image();
-        img.src = url;
-        img.onload = () => {
-          // Set original image dimensions for scaling calculations
-          setOriginalSize({ width: img.width, height: img.height });
+      const img = new window.Image();
+      img.src = url;
+      img.onload = () => {
+        // Set original image dimensions for scaling calculations
+        setOriginalSize({ width: img.width, height: img.height });
 
-          // Calculate display size
-          const screenWidth = window.innerWidth;
-          const safeMargin = 32;
-          const maxAllowedWidth = Math.min(800, screenWidth - safeMargin);
-          const scale = maxAllowedWidth / Math.max(img.width, img.height);
-          const cw = Math.round(img.width * scale);
-          const ch = Math.round(img.height * scale);
-          setCanvasSize({ width: cw, height: ch });
+        // Calculate display size
+        const screenWidth = window.innerWidth;
+        const safeMargin = 32;
+        const maxAllowedWidth = Math.min(800, screenWidth - safeMargin);
+        const scale = maxAllowedWidth / Math.max(img.width, img.height);
+        const cw = Math.round(img.width * scale);
+        const ch = Math.round(img.height * scale);
+        setCanvasSize({ width: cw, height: ch });
 
-          // Create scaled canvas for display
-          const canvas = document.createElement("canvas");
-          canvas.width = cw;
-          canvas.height = ch;
-          const ctx = canvas.getContext("2d")!;
-          ctx.drawImage(img, 0, 0, cw, ch);
+        // Create scaled canvas for display
+        const canvas = document.createElement("canvas");
+        canvas.width = cw;
+        canvas.height = ch;
+        const ctx = canvas.getContext("2d")!;
+        ctx.drawImage(img, 0, 0, cw, ch);
 
-          // Set the display image
-          const previewImg = new window.Image();
-          previewImg.src = canvas.toDataURL("image/jpeg", 0.9);
-          previewImg.onload = () => setKonvaImg(previewImg);
-        };
-      }
+        // Set the display image
+        const previewImg = new window.Image();
+        previewImg.src = canvas.toDataURL("image/jpeg", 0.9);
+        previewImg.onload = () => setKonvaImg(previewImg);
+      };
     }
   };
 
   useEffect(() => {
     if (!imageURL) return;
-    // Ensure window.Image is only accessed in the browser
-    if (typeof window !== "undefined") {
-      const img = new window.Image();
-      img.src = imageURL;
-      img.onload = () => {
-        // This will be handled in handleFileChange now
-      };
-    }
+    const img = new window.Image();
+    img.src = imageURL;
+    img.onload = () => {
+      // This will be handled in handleFileChange now
+    };
   }, [imageURL]);
 
   // API calls
-  const handleUpload = useCallback(async () => {
-    if (!file) return;
+const handleUpload = useCallback(async () => {
+  if (!file) return;
 
-    const reader = new FileReader();
-    reader.onloadend = async () => {
-      const base64String = (reader.result as string).split(",")[1];
-      setLoading(true);
-      setProcessTime(null);
-      const startTime = performance.now();
+  const reader = new FileReader();
+  reader.onloadend = async () => {
+    const base64String = (reader.result as string).split(",")[1];
+    setLoading(true);
+    setProcessTime(null);
+    const startTime = performance.now();
 
-      try {
-        const mistralRes = await fetch("/api/mistral-detect", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ image: base64String }),
-        });
-        const { items } = await mistralRes.json();
+    try {
+      const mistralRes = await fetch("/api/mistral-detect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: base64String }),
+      });
+      const { items } = await mistralRes.json();
 
-        const florenceRes = await fetch("/api/florence-segment", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ image: base64String, items }),
-        });
-        const { polygons: apiPolygons } = await florenceRes.json();
+      const florenceRes = await fetch("/api/florence-segment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: base64String, items }),
+      });
+      const { polygons: apiPolygons } = await florenceRes.json();
 
-        usedColors.clear();
+      usedColors.clear();
 
-        const formattedPolygons: Polygon[] = (apiPolygons || []).map(
-          (poly: any) => ({
-            id: generateRegionId(),
-            label: poly.label || "",
-            polygon: poly.polygon || [],
-            color: getDistinctColor(),
-          })
-        );
+      const formattedPolygons: Polygon[] = (apiPolygons || []).map(
+        (poly: any) => ({
+          id: generateRegionId(),
+          label: poly.label || "",
+          polygon: poly.polygon || [],
+          color: getDistinctColor(),
+        })
+      );
 
-        setPolygons(formattedPolygons);
-        setStep("segmenting");
+      setPolygons(formattedPolygons);
+      setStep("segmenting");
 
-        const endTime = performance.now();
-        setProcessTime((endTime - startTime) / 1000);
-      } catch (err) {
-        console.error("Upload failed", err);
-        setPolygons([]);
-        setStep("segmenting");
-      } finally {
-        setLoading(false);
-      }
-    };
+      const endTime = performance.now();
+      setProcessTime((endTime - startTime) / 1000);
+    } catch (err) {
+      console.error("Upload failed", err);
+      setPolygons([]);
+      setStep("segmenting");
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    reader.readAsDataURL(file);
-  }, [
-    file,
-    setLoading,
-    setProcessTime,
-    setStep,
-    setPolygons,
-    generateRegionId,
-  ]);
+  reader.readAsDataURL(file);
+}, [
+  file,
+  setLoading,
+  setProcessTime,
+  setStep,
+  setPolygons,
+  generateRegionId,
+]);
+
 
   // Auto-upload when file is selected
   useEffect(() => {
@@ -873,61 +822,55 @@ export default function EnhancedMistralUploadPage() {
     return Math.pow(v.x - w.x, 2) + Math.pow(v.y - w.y, 2);
   };
 
+  
   const handleSubmitLabeledImage = async () => {
-    try {
-      if (!dishName || polygons.length === 0) {
-        alert("⚠️ Please label at least one region and provide a dish name.");
-        return;
-      }
-
-      // Convert canvas to base64 image
-      // Ensure stageRef.current is available before calling toCanvas
-      if (!stageRef.current) {
-        alert("Canvas rendering context not available.");
-        return;
-      }
-
-      // This operation should also happen on the client
-      const canvas = stageRef.current.getStage().toCanvas();
-      const base64Image = canvas.toDataURL("image/jpeg", 0.9);
-
-      // Prepare the payload
-      const payload = {
-        dishName,
-        imageBase64: base64Image,
-        regions: polygons.map((r) => ({
-          label: r.label,
-          color: r.color,
-          points: r.polygon,
-        })),
-      };
-
-      // Send POST request to API
-      const res = await fetch("/api/upload", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-      if (!res.ok) {
-        const errText = await res.text(); // Extract error message from response
-        throw new Error(`Server responded with ${res.status}: ${errText}`);
-      }
-
-      const data = await res.json();
-      console.log("📤 Upload result:", data);
-
-      alert("✅ Submission successful!");
-    } catch (err: unknown) {
-      console.error("❌ Submit error:", err);
-
-      if (err instanceof Error) {
-        alert(`❌ Failed to submit labeled image: ${err.message}`);
-      } else {
-        alert("❌ Failed to submit labeled image. See console for details.");
-      }
+  try {
+    if (!dishName || Region.length === 0) {
+      alert("⚠️ Please label at least one region and provide a dish name.");
+      return;
     }
-  };
+
+    // Convert canvas to base64 image
+    const canvas = stageRef.current.getStage().toCanvas();
+    const base64Image = canvas.toDataURL("image/jpeg", 0.9);
+
+    // Prepare the payload
+    const payload = {
+      dishName,
+      imageBase64: base64Image,
+      regions: polygons.map((r) => ({
+        label: r.label,
+        color: r.color,
+        points: r.polygon,
+      })),
+    };
+
+    // Send POST request to API
+    const res = await fetch("/api/upload", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+
+    if (!res.ok) {
+      const errText = await res.text(); // Extract error message from response
+      throw new Error(`Server responded with ${res.status}: ${errText}`);
+    }
+
+    const data = await res.json();
+    console.log("📤 Upload result:", data);
+
+    alert("✅ Submission successful!");
+  } catch (err: unknown) {
+    console.error("❌ Submit error:", err);
+
+    if (err instanceof Error) {
+      alert(`❌ Failed to submit labeled image: ${err.message}`);
+    } else {
+      alert("❌ Failed to submit labeled image. See console for details.");
+    }
+  }
+};
 
   const renderStepContent = () => {
     switch (step) {
@@ -1218,7 +1161,7 @@ export default function EnhancedMistralUploadPage() {
                       <div className="flex items-center justify-center gap-3 mb-2">
                         <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center animate-pulse">
                           <svg
-                            className="w-6 h-6"
+                            className="w-6 h-6 text-white"
                             fill="none"
                             stroke="currentColor"
                             viewBox="0 0 24 24"
@@ -1365,7 +1308,7 @@ export default function EnhancedMistralUploadPage() {
                       <div className="flex items-center justify-center gap-3 mb-2">
                         <div className="w-10 h-10 bg-purple-600 rounded-full flex items-center justify-center">
                           <svg
-                            className="w-6 h-6"
+                            className="w-6 h-6 text-white"
                             fill="none"
                             stroke="currentColor"
                             viewBox="0 0 24 24"
@@ -1544,8 +1487,8 @@ export default function EnhancedMistralUploadPage() {
                               strokeLinejoin="round"
                               strokeWidth="2"
                               d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                          />
-                        </svg>
+                            />
+                          </svg>
                           Delete Segment
                         </Button>
                       )}
@@ -1561,7 +1504,7 @@ export default function EnhancedMistralUploadPage() {
                   <h3 className="font-bold text-green-800 mb-2 flex items-center gap-3 text-lg">
                     <div className="w-10 h-10 bg-green-600 rounded-full flex items-center justify-center">
                       <svg
-                        className="w-6 h-6"
+                        className="w-6 h-6 text-white"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -1729,7 +1672,7 @@ export default function EnhancedMistralUploadPage() {
             )}
 
             {/* Canvas */}
-           <div className="relative rounded-2xl overflow-hidden shadow-2xl bg-gradient-to-br from-gray-100 to-gray-200 p-1">
+            <div className="relative rounded-2xl overflow-hidden shadow-2xl bg-gradient-to-br from-gray-100 to-gray-200 p-1">
               <div className="rounded-2xl overflow-hidden bg-white">
                 {konvaImg && (
                   <Stage
@@ -1790,7 +1733,7 @@ export default function EnhancedMistralUploadPage() {
                         (region, regionIdx) =>
                           selectedRegionIndex !== regionIdx && (
                             <Region
-                              key={region.id} // Use stable region.id as key
+                              key={region.id}
                               region={region}
                               regionIdx={regionIdx}
                               selectedRegionIndex={selectedRegionIndex}
@@ -1812,10 +1755,7 @@ export default function EnhancedMistralUploadPage() {
                       {selectedRegionIndex !== null &&
                         polygons[selectedRegionIndex] && (
                           <Region
-                            // IMPORTANT: Use the same stable region.id as the key
-                            // This ensures React updates the existing component instance
-                            // instead of destroying and re-creating it when it becomes selected.
-                            key={polygons[selectedRegionIndex].id}
+                            key={`selected-${polygons[selectedRegionIndex].id}`}
                             region={polygons[selectedRegionIndex]}
                             regionIdx={selectedRegionIndex}
                             selectedRegionIndex={selectedRegionIndex}
@@ -1858,7 +1798,7 @@ export default function EnhancedMistralUploadPage() {
                           />
                           {currentRegion.points.map((point, idx) => (
                             <Circle
-                              key={`current-point-${idx}`} // This key is fine as it's for transient drawing
+                              key={`current-point-${idx}`}
                               x={point.x * scaleX}
                               y={point.y * scaleY}
                               radius={Math.max(
@@ -1885,7 +1825,7 @@ export default function EnhancedMistralUploadPage() {
               <h2 className="font-bold text-xl mb-5 text-gray-800 border-b border-gray-200 pb-3 flex items-center gap-3">
                 <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-emerald-500 rounded-full flex items-center justify-center shadow-md">
                   <svg
-                    className="w-6 h-6"
+                    className="w-6 h-6 text-white"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -2008,6 +1948,8 @@ export default function EnhancedMistralUploadPage() {
         );
     }
   };
+
+
 
   return (
     <main className="min-h-screen flex flex-col items-center justify-start p-6 bg-gradient-to-br from-slate-50 via-gray-50 to-slate-100">
