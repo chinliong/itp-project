@@ -34,6 +34,7 @@ export async function detectFoodItemsFromImage(base64Image: string, apiKey: stri
 
     const raw = json.choices?.[0]?.message?.content || '';
     console.timeEnd("Mistral detection");
+    console.log("Detected items:", raw);
 
     return raw
         .split(',')

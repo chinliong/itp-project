@@ -532,18 +532,30 @@ const handleUpload = useCallback(async () => {
     const startTime = performance.now();
 
     try {
-      const mistralRes = await fetch("/api/mistral-detect", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ image: base64String }),
-      });
-      const { items } = await mistralRes.json();
+      // Run Mistral detection and image upload in parallel
+      const [mistralRes, uploadRes] = await Promise.all([
+        fetch("/api/mistral-detect", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ image: base64String }),
+        }),
+        fetch("/api/image-upload", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ image: base64String }),
+        }),
+      ]);
 
+      const { items } = await mistralRes.json();
+      const { assetId } = await uploadRes.json();
+
+      // Florence segmentation with assetId + items
       const florenceRes = await fetch("/api/florence-segment", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ image: base64String, items }),
+        body: JSON.stringify({ assetId, items }),
       });
+
       const { polygons: apiPolygons } = await florenceRes.json();
 
       usedColors.clear();
@@ -570,6 +582,7 @@ const handleUpload = useCallback(async () => {
       setLoading(false);
     }
   };
+
 
   reader.readAsDataURL(file);
 }, [
