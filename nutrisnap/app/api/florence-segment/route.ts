@@ -9,7 +9,16 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Missing assetId or items' }, { status: 400 });
     }
 
+    // Start timing
+    const startTime = Date.now();
+
     const polygons = await processFlorenceSegmentation(assetId, items);
+
+    // End timing
+    const endTime = Date.now();
+    const durationMs = endTime - startTime;
+    console.log(`[Florence Segment] processed in ${durationMs}ms for assetId=${assetId}`);
+
     return NextResponse.json({ polygons });
   } catch (err) {
     console.error('[Florence Segment Route Error]', err);
