@@ -19,30 +19,68 @@ interface Polygon {
 
 // Define singaporeDishes and commonIngredients
 const singaporeDishes = [
-  "Chicken Rice",
-  "Chilli Crab",
-  "Laksa",
-  "Hokkien Mee",
-  "Satay",
-  "Char Kway Teow",
-  "Roti Prata",
-  "Nasi Lemak",
-  "Bak Kut Teh",
+  "Ayam Panggang",
+  "Ban Mian Dry",
+  "Char Siew Pau",
+  "Chee Cheong Fun",
+  "Chicken Rice Steamed",
+  "Duck Rice",
+  "Fried Carrot Cake Black",
+  "Fried Rice",
   "Kaya Toast",
+  "Mala Dry Pot",
+  "Plain Prata",
+  "Satay",
+  "Ayam Penyet",
+  "Cereal Prawns",
+  "Char Siew Rice",
+  "Chendol",
+  "Chilli Crab",
+  "Economy Bee Hoon",
+  "Fried Carrot Cake White",
+  "Hainanese Curry Rice",
+  "Laksa",
+  "Nasi Lemak",
+  "Prawn Noodles Soup",
+  "Wanton Mee Dry",
+  "Bak Chor Mee",
+  "Char Kway Teow",
+  "Char Siu Roasted Pork Rice",
+  "Chicken Rice Roasted",
+  "Congee",
+  "Economy Rice",
+  "Fried Hokkien Mee",
+  "Har Gow",
+  "Lor Mee",
+  "Oyster Omelette",
+  "Sambal Stingray",
+  "Yong Tau Foo Soup",
 ];
 
+
 const commonIngredients = [
+  // Proteins
   "Chicken",
   "Beef",
   "Pork",
   "Fish",
   "Shrimp",
+  "Duck",
+
+  // Plant-based & Eggs
   "Tofu",
   "Egg",
+
+  // Carbs & Flours
   "Rice",
   "Noodles",
   "Bread",
   "Pasta",
+  "Rice Flour",
+  "Wheat Flour",
+  "Tapioca Pearls",
+
+  // Veggies
   "Carrot",
   "Broccoli",
   "Spinach",
@@ -55,14 +93,29 @@ const commonIngredients = [
   "Cabbage",
   "Lettuce",
   "Cucumber",
+  "Radish",
+
+  // Fruits & Aromatics
   "Apple",
   "Banana",
   "Orange",
+  "Pandan Leaves",
+
+  // Dairy & Alternatives
   "Cheese",
   "Milk",
   "Yogurt",
+  "Coconut Milk",
+
+  // Seasonings & Sauces
   "Soy Sauce",
+  "Fish Sauce",
+  "Sambal",
   "Chilli",
+  "Curry Powder",
+  "Palm Sugar",
+
+  // Basics
   "Pepper",
   "Salt",
   "Sugar",
@@ -71,6 +124,7 @@ const commonIngredients = [
   "Herbs",
   "Spices",
 ];
+
 
 // Command components for autocomplete
 const Command = ({
