@@ -1649,6 +1649,7 @@ const handleUpload = useCallback(async () => {
                           </CommandList>
                         )}
                     </Command>
+                    
                     <Button
                       onClick={() => {
                         if (selectedRegionIndex !== null && currentLabel) {
