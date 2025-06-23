@@ -76,7 +76,7 @@ export default function LoginPage() {
             </svg>
           </div>
           <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-            NutriSnap
+            NutriAI
           </h1>
           <p className="text-gray-600">Snap, Analyze, Nourish</p>
         </div>
@@ -140,7 +140,7 @@ export default function LoginPage() {
         {/* Register Link */}
         <div className="text-center">
           <p className="text-gray-600">
-            New to NutriSnap?{" "}
+            New to NutriAI?{" "}
             <Button
               variant="link"
               onClick={() => router.push("/register")}

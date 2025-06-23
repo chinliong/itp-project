@@ -1655,7 +1655,7 @@ export default function DrawingPage() {
               />
             </svg>
           </div>
-          NutriSnap
+          NutriAI
         </h1>
         <LogoutButton />
       </div>

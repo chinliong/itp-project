@@ -33,7 +33,7 @@ export default function SelectModelPage() {
               />
             </svg>
           </div>
-          NutriSnap
+          NutriAI
         </h1>
         <LogoutButton />
       </div>

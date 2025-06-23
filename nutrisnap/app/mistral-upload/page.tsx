@@ -2044,7 +2044,7 @@ const handleUpload = useCallback(async () => {
               />
             </svg>
           </div>
-          NutriSnap
+          NutriAI
         </h1>
         <LogoutButton />
       </div>

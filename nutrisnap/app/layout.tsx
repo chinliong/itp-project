@@ -6,7 +6,7 @@ const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   manifest: "/manifest.json",
-  title: "NutriSnap",
+  title: "NutriAI",
   description: "Scan meals and get nutrition facts instantly",
   themeColor: "#10B981",
 };
