@@ -17,6 +17,7 @@ export async function POST(req: NextRequest) {
         const items = await detectFoodItemsFromImage(image, apiKey);
         return Response.json({ items });
 
+
     } 
     catch (err) {
         console.error('Mistral API Error:', err);

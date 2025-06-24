@@ -41,3 +41,71 @@ export async function detectFoodItemsFromImage(base64Image: string, apiKey: stri
         .map((i: string) => i.trim().toLowerCase())
         .filter(Boolean);
 }
+
+export async function estimateMacrosFromImage(base64Image: string, apiKey: string): Promise<any[]> {
+    console.time("Mistral macro estimation (from image)");
+
+    const htmlImage = `<img src="data:image/jpeg;base64,${base64Image}" />`;
+
+    const prompt = `
+        You are a nutritionist AI. Given the following image of a meal, identify all distinct food items you can recognize.
+        For each item, estimate:
+        - Name
+        - Portion size (e.g., 1 cup, 100g, 1 piece)
+        - Calories
+        - Protein (grams)
+        - Carbohydrates (grams)
+        - Fat (grams)
+
+        Respond as a JSON array with this structure:
+        [
+          {
+            "item": "name",
+            "portion": "amount",
+            "macros": {
+              "calories": number,
+              "protein": number,
+              "carbs": number,
+              "fat": number
+            }
+          }
+        ]
+
+        Respond only with the JSON array.
+        ${htmlImage}
+    `.trim();
+
+    const response = await fetch(MISTRAL_API, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${apiKey}`,
+            'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+            model: MODEL,
+            messages: [{ role: 'user', content: prompt }],
+            max_tokens: 1024,
+            temperature: 0.4,
+            top_p: 0.9,
+            stream: false
+        })
+    });
+
+    const json = await response.json();
+    const content = json.choices?.[0]?.message?.content || '';
+
+    console.timeEnd("Mistral macro estimation (from image)");
+    console.log("Estimated macros:", content);
+
+    try {
+    const cleaned = content
+        .replace(/```json\s*|```/gi, '') 
+        .trim();
+
+    return JSON.parse(cleaned);
+    } catch (e) {
+    console.error("Failed to parse Mistral response as JSON:", content);
+    return [];
+    }
+}
