@@ -1,0 +1,129 @@
+const GEMINI_API = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent';
+
+export async function detectFoodItemsFromImage(base64Image: string, apiKey: string): Promise<string[]> {
+    console.time("Gemini detection");
+
+    const prompt = `
+        List the top 3 most visually prominent food items in this image.
+        Respond only with a comma-separated list.
+        Do not include any explanations.
+    `.trim();
+
+    const response = await fetch(`${GEMINI_API}?key=${apiKey}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            contents: [{
+                parts: [
+                    { text: prompt },
+                    {
+                        inline_data: {
+                            mime_type: "image/jpeg",
+                            data: base64Image
+                        }
+                    }
+                ]
+            }],
+            generationConfig: {
+                temperature: 0.2,
+                topP: 0.7,
+                maxOutputTokens: 512
+            }
+        })
+    });
+
+    const json = await response.json();
+
+    if (json.error) {
+        throw new Error(json.error.message || 'Gemini API error');
+    }
+
+    const raw = json.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    console.timeEnd("Gemini detection");
+    console.log("Detected items:", raw);
+
+    return raw
+        .split(',')
+        .map((i: string) => i.trim().toLowerCase())
+        .filter(Boolean);
+}
+
+export async function estimateMacrosFromImage(base64Image: string, apiKey: string): Promise<any[]> {
+    console.time("Gemini macro estimation (from image)");
+
+    const prompt = `
+        You are a nutritionist AI. Given the following image of a meal, identify all distinct food items you can recognize.
+        For each item, estimate:
+        - Name
+        - Portion size (e.g., 1 cup, 100g, 1 piece)
+        - Calories
+        - Protein (grams)
+        - Carbohydrates (grams)
+        - Fat (grams)
+
+        Respond as a JSON array with this structure:
+        [
+          {
+            "item": "name",
+            "portion": "amount",
+            "macros": {
+              "calories": number,
+              "protein": number,
+              "carbs": number,
+              "fat": number
+            }
+          }
+        ]
+
+        Respond only with the JSON array.
+    `.trim();
+
+    const response = await fetch(`${GEMINI_API}?key=${apiKey}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            contents: [{
+                parts: [
+                    { text: prompt },
+                    {
+                        inline_data: {
+                            mime_type: "image/jpeg",
+                            data: base64Image
+                        }
+                    }
+                ]
+            }],
+            generationConfig: {
+                temperature: 0.4,
+                topP: 0.9,
+                maxOutputTokens: 1024
+            }
+        })
+    });
+
+    const json = await response.json();
+
+    if (json.error) {
+        throw new Error(json.error.message || 'Gemini API error');
+    }
+
+    const content = json.candidates?.[0]?.content?.parts?.[0]?.text || '';
+
+    console.timeEnd("Gemini macro estimation (from image)");
+    console.log("Estimated macros:", content);
+
+    try {
+        const cleaned = content
+            .replace(/```json\s*|```/gi, '') 
+            .trim();
+
+        return JSON.parse(cleaned);
+    } catch (e) {
+        console.error("Failed to parse Gemini response as JSON:", content);
+        return [];
+    }
+}
