@@ -4,7 +4,7 @@ import { useState, useRef, useEffect } from 'react';
 import JSZip from 'jszip';
 import Konva from 'konva';
 import simplify from 'simplify-js';
-import { Stage, Layer, Image as KonvaImage, Line, Transformer } from 'react-konva';
+import { Stage, Layer, Image as KonvaImage, Line, Transformer, Text } from 'react-konva';
 import { isoContours } from 'marching-squares';
 
 export default function Sam2UploadPage() {
@@ -86,21 +86,16 @@ export default function Sam2UploadPage() {
         const contours = isoContours(binaryMask, [0.5]);
 
         contours.forEach((contour, contourIdx) => {
-          const simplifiedPoints: number[] = [];
+          if (!Array.isArray(contour) || contour.length === 0) return;
 
-          contour.forEach((ring: any) => {
-            if (Array.isArray(ring)) {
-              const pointObjects = ring
-                .filter(coord => Array.isArray(coord) && coord.length >= 2)
-                .map(coord => ({ x: Number(coord[0]), y: Number(coord[1]) }))
-                .filter(p => !isNaN(p.x) && !isNaN(p.y));
+          const outerRing = contour[0]; // Only use outermost ring
+          const pointObjects = outerRing
+            .filter(coord => Array.isArray(coord) && coord.length >= 2)
+            .map(coord => ({ x: Number(coord[0]), y: Number(coord[1]) }))
+            .filter(p => !isNaN(p.x) && !isNaN(p.y));
 
-              const simplified = simplify(pointObjects, 15.0, true);
-              simplified.forEach(p => {
-                simplifiedPoints.push(p.x, p.y);
-              });
-            }
-          });
+          const simplified = simplify(pointObjects, 8.0, true);
+          const simplifiedPoints: number[] = simplified.flatMap(p => [p.x, p.y]);
 
           if (simplifiedPoints.length > 0) {
             const id = `${objIndex}_${contourIdx}`;
@@ -150,25 +145,36 @@ export default function Sam2UploadPage() {
 
   const EditablePolygon = ({ polygon }: { polygon: { id: string; label: string; points: number[] } }) => {
     return (
-      <Line
-        id={polygon.id}
-        name="polygon"
-        points={polygon.points}
-        closed
-        stroke="red"
-        strokeWidth={2}
-        fill="rgba(255,0,0,0.3)"
-        draggable
-        onDragEnd={(e) => {
-          const node = e.target;
-          const newPoints = polygon.points.map((point, index) =>
-            index % 2 === 0 ? point + node.x() : point + node.y()
-          );
-          handlePolygonChange(polygon.id, newPoints);
-          node.position({ x: 0, y: 0 });
-        }}
-        onClick={() => setSelectedId(polygon.id)}
-      />
+      <>
+        <Line
+          id={polygon.id}
+          name="polygon"
+          points={polygon.points}
+          closed
+          stroke={selectedId === polygon.id ? 'blue' : 'red'}
+          strokeWidth={selectedId === polygon.id ? 3 : 1}
+          fill="rgba(255,0,0,0.3)"
+          draggable
+          onDragEnd={(e) => {
+            const node = e.target;
+            const newPoints = polygon.points.map((point, index) =>
+              index % 2 === 0 ? point + node.x() : point + node.y()
+            );
+            handlePolygonChange(polygon.id, newPoints);
+            node.position({ x: 0, y: 0 });
+          }}
+          onClick={() => setSelectedId(polygon.id)}
+        />
+        <Text
+          text={polygon.label}
+          x={polygon.points[0]}
+          y={polygon.points[1]}
+          fontSize={12}
+          fill="black"
+          stroke="white"
+          strokeWidth={0.5}
+        />
+      </>
     );
   };
 

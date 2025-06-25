@@ -7,9 +7,7 @@ export async function detectFoodItemsFromImage(base64Image: string, apiKey: stri
     const htmlImage = `<img src="data:image/jpeg;base64,${base64Image}" />`;
 
     const prompt = `
-        List the top 3 most visually prominent food items in this image.
-        Respond only with a comma-separated list.
-        Do not include any explanations.
+        List all visually prominent and distinct food items in this image. Focus only on main components meant to be eaten, and ignore small decorations, garnishes, or background elements. Respond only with a comma-separated list. Do not include any explanations.
         ${htmlImage}
         `.trim();
 
