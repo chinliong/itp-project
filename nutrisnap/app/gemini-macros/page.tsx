@@ -64,7 +64,7 @@ export default function MacrosPage() {
               />
             </svg>
           </div>
-          NutriSnap
+          NutriAI
         </h1>
         <LogoutButton />
       </div>
