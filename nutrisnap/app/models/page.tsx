@@ -60,6 +60,12 @@ export default function SelectModelPage() {
           >
             ✨ AI Labeling (Mistral + Florence)
           </Button>
+          <Button
+            onClick={() => router.push("/gemini-macros")}
+            className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-6 py-3 rounded-xl shadow-md hover:shadow-lg"
+          >
+            🍽️ Estimate Food Macros (Gemini)
+          </Button>
           </div>
         </div>
       </div>
