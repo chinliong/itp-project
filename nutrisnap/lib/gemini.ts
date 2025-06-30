@@ -4,9 +4,7 @@ export async function detectFoodItemsFromImage(base64Image: string, apiKey: stri
     console.time("Gemini detection");
 
     const prompt = `
-        List the top 3 most visually prominent food items in this image.
-        Respond only with a comma-separated list.
-        Do not include any explanations.
+        List all visually prominent and distinct food items in this image. Focus only on main components meant to be eaten, and ignore small decorations, garnishes, or background elements. Respond only with a comma-separated list. Do not include any explanations.
     `.trim();
 
     const response = await fetch(`${GEMINI_API}?key=${apiKey}`, {
