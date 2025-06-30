@@ -81,6 +81,8 @@ export default function RegisterPage() {
           <p className="text-gray-600">Snap, Analyze, Nourish</p>
         </div>
 
+        
+
         {/* Register Card */}
         <div className="bg-white/90 backdrop-blur-sm rounded-2xl shadow-xl p-8 space-y-6 border border-gray-100">
           <div className="text-center">
