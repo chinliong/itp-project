@@ -6,7 +6,8 @@ type Polygon = { id: string; label: string; points: number[] };
 export function extractPolygons(
   mask2D: number[][],
   objects: any[],
-  simplifyTolerance = 10.0
+  simplifyTolerance = 10.0, 
+  minPoints = 10 //Minimum number of points
 ): Polygon[] {
   const polygons: Polygon[] = [];
 
@@ -32,7 +33,7 @@ export function extractPolygons(
       const simplified = simplify(pointObjects, simplifyTolerance, true);
       const simplifiedPoints: number[] = simplified.flatMap(p => [p.x, p.y]);
 
-      if (simplifiedPoints.length > 0) {
+      if (simplifiedPoints.length / 2 >= minPoints) {
         const id = `${objIndex}_${contourIdx}`;
         polygons.push({ id, label, points: simplifiedPoints });
       }
