@@ -688,6 +688,14 @@ export default function GeminiSam2UploadPage() {
       );
 
       setPolygons(formattedPolygons);
+
+      // Automatically fetch nutrition facts for all detected ingredients
+      formattedPolygons.forEach((polygon: Polygon) => {
+        if (polygon.label && polygon.label.trim()) {
+          fetchNutritionFacts(polygon.label);
+        }
+      });
+
       setStep("segmenting");
 
       const endTime = performance.now();
