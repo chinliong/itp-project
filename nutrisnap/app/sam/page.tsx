@@ -439,6 +439,7 @@ export default function MistralSam2UploadPage() {
   // Original states
   const [file, setFile] = useState<File | null>(null);
   const [imageURL, setImageURL] = useState<string>("");
+  const [base64Image, setBase64Image] = useState<string>("");
   const [loading, setLoading] = useState(false);
   const [processTime, setProcessTime] = useState<number | null>(null);
 
@@ -619,6 +620,7 @@ export default function MistralSam2UploadPage() {
 
     const base64 = await toBase64(file);
     const base64String = base64.split(",")[1];
+    setBase64Image(base64String); // Store base64 image for nutrition estimation
 
     setLoading(true);
     setProcessTime(null);
@@ -1026,7 +1028,10 @@ export default function MistralSam2UploadPage() {
             headers: {
               "Content-Type": "application/json",
             },
-            body: JSON.stringify({ ingredient: ingredientName }),
+            body: JSON.stringify({ 
+              ingredient: ingredientName,
+              base64Image: base64Image 
+            }),
           }
         );
 
@@ -1054,7 +1059,7 @@ export default function MistralSam2UploadPage() {
         });
       }
     },
-    [nutritionFacts]
+    [nutritionFacts, base64Image]
   );
 
   const renderStepContent = () => {

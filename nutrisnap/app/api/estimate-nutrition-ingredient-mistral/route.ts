@@ -3,7 +3,7 @@ import { estimateNutritionForIngredient } from "@/lib/mistral";
 
 export async function POST(req: NextRequest) {
   try {
-    const { ingredient } = await req.json();
+    const { ingredient, base64Image } = await req.json();
 
     if (!ingredient) {
       return new Response(
@@ -20,7 +20,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const nutrition = await estimateNutritionForIngredient(ingredient, apiKey);
+    const nutrition = await estimateNutritionForIngredient(
+      ingredient,
+      apiKey,
+      base64Image
+    );
     return Response.json({ nutrition });
   } catch (err) {
     console.error("Mistral Nutrition API Error:", err);
