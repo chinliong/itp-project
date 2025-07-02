@@ -55,7 +55,7 @@ export async function estimateMacrosFromImage(
         You are a nutritionist AI. Given the following image of a meal, identify all distinct food items you can recognize.
         For each item, estimate:
         - Name
-        - Portion size (e.g., 1 cup, 100g, 1 piece)
+        - Portion size specifically in grams (e.g., '100g')
         - Calories
         - Protein (grams)
         - Carbohydrates (grams)
@@ -129,7 +129,7 @@ export async function estimateNutritionForIngredient(
         Respond as a JSON object with this exact structure:
         {
           "ingredient": "${ingredientName}",
-          "portion": "estimated portion size based on image context (e.g., 1 cup, 100g, 1 piece)",
+          "portion": "estimated portion size specifically in grams based on image context (e.g., '100g')",
           "macros": {
             "calories": number,
             "protein": number,
