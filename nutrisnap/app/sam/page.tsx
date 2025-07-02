@@ -425,7 +425,7 @@ const Region = memo(
 
 Region.displayName = "Region";
 
-export default function GeminiSam2UploadPage() {
+export default function MistralSam2UploadPage() {
   // Flow states
   const [step, setStep] = useState<
     "upload" | "processing" | "segmenting" | "labeling"
@@ -613,7 +613,7 @@ export default function GeminiSam2UploadPage() {
     };
   }, [imageURL]);
 
-  // API calls adapted for Gemini and SAM2
+  // API calls adapted for Mistral and SAM2
   const handleUpload = useCallback(async () => {
     if (!file) return;
 
@@ -633,8 +633,8 @@ export default function GeminiSam2UploadPage() {
       });
       const { assetId } = await uploadRes.json();
 
-      // Gemini detection
-      const detectRes = await fetch("/api/gemini-detect", {
+      // Mistral detection
+      const detectRes = await fetch("/api/mistral-detect", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ image: base64String }),
@@ -1019,13 +1019,16 @@ export default function GeminiSam2UploadPage() {
       });
 
       try {
-        const response = await fetch("/api/estimate-nutrition-ingredient", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ ingredient: ingredientName }),
-        });
+        const response = await fetch(
+          "/api/estimate-nutrition-ingredient-mistral",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ ingredient: ingredientName }),
+          }
+        );
 
         if (!response.ok) {
           throw new Error("Failed to fetch nutrition facts");
@@ -1065,7 +1068,7 @@ export default function GeminiSam2UploadPage() {
                   Upload Your Dish
                 </h2>
                 <p className="text-gray-600 text-lg max-w-md mx-auto">
-                  Let Gemini and SAM2 AI help you analyze and label your dish.
+                  Let Mistral and SAM2 AI help you analyze and label your dish.
                 </p>
               </div>
               <div className="w-full border-2 border-dashed border-blue-300 rounded-2xl p-12 text-center hover:border-blue-400 transition-all duration-300 bg-gradient-to-br from-blue-50 to-purple-50 hover:from-blue-100 hover:to-purple-100 group cursor-pointer">
@@ -2359,7 +2362,7 @@ export default function GeminiSam2UploadPage() {
               />
             </svg>
           </div>
-          NutriAI - Gemini & SAM2
+          NutriAI - Mistral & SAM2
         </h1>
         <LogoutButton />
       </div>

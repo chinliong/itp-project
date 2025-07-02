@@ -1,0 +1,31 @@
+import { NextRequest } from "next/server";
+import { estimateNutritionForIngredient } from "@/lib/mistral";
+
+export async function POST(req: NextRequest) {
+  try {
+    const { ingredient } = await req.json();
+
+    if (!ingredient) {
+      return new Response(
+        JSON.stringify({ error: "Missing ingredient name" }),
+        { status: 400 }
+      );
+    }
+
+    const apiKey = process.env.NIM_KEY;
+    if (!apiKey) {
+      return new Response(
+        JSON.stringify({ error: "Mistral API key missing in env" }),
+        { status: 500 }
+      );
+    }
+
+    const nutrition = await estimateNutritionForIngredient(ingredient, apiKey);
+    return Response.json({ nutrition });
+  } catch (err) {
+    console.error("Mistral Nutrition API Error:", err);
+    return new Response(JSON.stringify({ error: "Something went wrong." }), {
+      status: 500,
+    });
+  }
+}
