@@ -139,14 +139,11 @@ export async function estimateMacrosFromImage(
 export async function estimateNutritionForIngredient(
   ingredientName: string,
   apiKey: string,
-  base64Image?: string
+  base64Image: string
 ): Promise<any> {
   console.time(`Gemini nutrition estimation for ${ingredientName}`);
 
-  let requestBody: any;
-
-  if (base64Image) {
-    const prompt = `
+  const prompt = `
         You are a nutrition expert. Looking at this image, I need nutritional facts for the "${ingredientName}" that appears in the image. 
         Please estimate the portion size based on what you can see in the image compared to other items or typical serving contexts.
         
@@ -165,58 +162,26 @@ export async function estimateNutritionForIngredient(
         Use the visual context from the image to estimate realistic portion sizes and provide accurate nutritional values for that portion. Respond only with the JSON object.
     `.trim();
 
-    requestBody = {
-      contents: [
-        {
-          parts: [
-            { text: prompt },
-            {
-              inline_data: {
-                mime_type: "image/jpeg",
-                data: base64Image,
-              },
+  const requestBody = {
+    contents: [
+      {
+        parts: [
+          { text: prompt },
+          {
+            inline_data: {
+              mime_type: "image/jpeg",
+              data: base64Image,
             },
-          ],
-        },
-      ],
-      generationConfig: {
-        temperature: 0.3,
-        topP: 0.8,
-        maxOutputTokens: 512,
+          },
+        ],
       },
-    };
-  } else {
-    const prompt = `
-        You are a nutrition expert. For the ingredient "${ingredientName}", provide nutritional facts for a typical serving size.
-        
-        Respond as a JSON object with this exact structure:
-        {
-          "ingredient": "${ingredientName}",
-          "portion": "typical serving size description (e.g., 1 cup, 100g, 1 piece)",
-          "macros": {
-            "calories": number,
-            "protein": number,
-            "carbs": number,
-            "fat": number
-          }
-        }
-
-        Use realistic portion sizes and accurate nutritional values. Respond only with the JSON object.
-    `.trim();
-
-    requestBody = {
-      contents: [
-        {
-          parts: [{ text: prompt }],
-        },
-      ],
-      generationConfig: {
-        temperature: 0.3,
-        topP: 0.8,
-        maxOutputTokens: 512,
-      },
-    };
-  }
+    ],
+    generationConfig: {
+      temperature: 0.3,
+      topP: 0.8,
+      maxOutputTokens: 512,
+    },
+  };
 
   const response = await fetch(`${GEMINI_API}?key=${apiKey}`, {
     method: "POST",

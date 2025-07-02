@@ -694,7 +694,7 @@ export default function MistralSam2UploadPage() {
       // Automatically fetch nutrition facts for all detected ingredients
       formattedPolygons.forEach((polygon: Polygon) => {
         if (polygon.label && polygon.label.trim()) {
-          fetchNutritionFacts(polygon.label);
+          fetchNutritionFacts(polygon.label, base64String);
         }
       });
 
@@ -1005,13 +1005,23 @@ export default function MistralSam2UploadPage() {
 
   // Function to fetch nutrition facts for an ingredient
   const fetchNutritionFacts = useCallback(
-    async (ingredientName: string) => {
+    async (ingredientName: string, imageBase64?: string) => {
       if (!ingredientName.trim()) return;
 
       const ingredientKey = ingredientName.toLowerCase().trim();
 
       // Check if we already have the nutrition facts
       if (nutritionFacts.has(ingredientKey)) return;
+
+      // Use provided imageBase64 or fall back to state
+      const base64ToUse = imageBase64 || base64Image;
+      
+      if (!base64ToUse) {
+        console.warn('No base64 image available for nutrition estimation for:', ingredientName);
+        return;
+      }
+
+      console.log('Fetching nutrition facts for:', ingredientName, 'with base64 length:', base64ToUse.length);
 
       // Add to loading set
       setLoadingNutrition((prev) => {
@@ -1030,16 +1040,19 @@ export default function MistralSam2UploadPage() {
             },
             body: JSON.stringify({ 
               ingredient: ingredientName,
-              base64Image: base64Image 
+              base64Image: base64ToUse 
             }),
           }
         );
 
         if (!response.ok) {
-          throw new Error("Failed to fetch nutrition facts");
+          const errorText = await response.text();
+          console.error('Nutrition API error:', response.status, errorText);
+          throw new Error(`Failed to fetch nutrition facts: ${response.status}`);
         }
 
         const data = await response.json();
+        console.log('Nutrition API response for', ingredientName, ':', data);
 
         if (data.nutrition) {
           setNutritionFacts((prev) => {
@@ -1047,9 +1060,12 @@ export default function MistralSam2UploadPage() {
             newMap.set(ingredientKey, data.nutrition);
             return newMap;
           });
+          console.log('Successfully added nutrition facts for:', ingredientName);
+        } else {
+          console.warn('No nutrition data in response for:', ingredientName);
         }
       } catch (error) {
-        console.error("Error fetching nutrition facts:", error);
+        console.error("Error fetching nutrition facts for", ingredientName, ":", error);
       } finally {
         // Remove from loading set
         setLoadingNutrition((prev) => {

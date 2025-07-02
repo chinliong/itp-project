@@ -12,6 +12,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (!base64Image) {
+      return new Response(JSON.stringify({ error: "Missing base64Image" }), {
+        status: 400,
+      });
+    }
+
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       return new Response(

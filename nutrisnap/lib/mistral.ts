@@ -115,15 +115,12 @@ export async function estimateMacrosFromImage(
 export async function estimateNutritionForIngredient(
   ingredientName: string,
   apiKey: string,
-  base64Image?: string
+  base64Image: string
 ): Promise<any> {
   console.time(`Mistral nutrition estimation for ${ingredientName}`);
 
-  let prompt: string;
-  
-  if (base64Image) {
-    const htmlImage = `<img src="data:image/jpeg;base64,${base64Image}" />`;
-    prompt = `
+  const htmlImage = `<img src="data:image/jpeg;base64,${base64Image}" />`;
+  const prompt = `
         You are a nutrition expert. Looking at this image, I need nutritional facts for the "${ingredientName}" that appears in the image. 
         Please estimate the portion size based on what you can see in the image compared to other items or typical serving contexts.
         
@@ -143,25 +140,6 @@ export async function estimateNutritionForIngredient(
 
         Use the visual context from the image to estimate realistic portion sizes and provide accurate nutritional values for that portion. Respond only with the JSON object.
     `.trim();
-  } else {
-    prompt = `
-        You are a nutrition expert. For the ingredient "${ingredientName}", provide nutritional facts for a typical serving size.
-        
-        Respond as a JSON object with this exact structure:
-        {
-          "ingredient": "${ingredientName}",
-          "portion": "typical serving size description (e.g., 1 cup, 100g, 1 piece)",
-          "macros": {
-            "calories": number,
-            "protein": number,
-            "carbs": number,
-            "fat": number
-          }
-        }
-
-        Use realistic portion sizes and accurate nutritional values. Respond only with the JSON object.
-    `.trim();
-  }
 
   const response = await fetch(MISTRAL_API, {
     method: "POST",
