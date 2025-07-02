@@ -2184,7 +2184,7 @@ export default function MistralSam2UploadPage() {
                                         <span className="font-medium">
                                           Calories:
                                         </span>{" "}
-                                        {nutrition.macros.calories}
+                                        {nutrition.macros.calories}kcal
                                       </div>
                                       <div className="bg-white/70 rounded px-2 py-1">
                                         <span className="font-medium">
@@ -2311,7 +2311,7 @@ export default function MistralSam2UploadPage() {
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                           <div className="bg-white/80 rounded-lg p-3 text-center border border-blue-200">
                             <div className="text-2xl font-bold text-blue-700">
-                              {totals.calories.toFixed(0)}
+                              {totals.calories.toFixed(0)}kcal
                             </div>
                             <div className="text-sm text-blue-600 font-medium">
                               Calories
