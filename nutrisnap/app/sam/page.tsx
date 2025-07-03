@@ -636,7 +636,7 @@ export default function MistralSam2UploadPage() {
       const { assetId } = await uploadRes.json();
 
       // Mistral detection
-      const detectRes = await fetch("/api/mistral-detect", {
+      const detectRes = await fetch("/api/detections/mistral-detect", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ image: base64String }),
@@ -644,7 +644,7 @@ export default function MistralSam2UploadPage() {
       const { items } = await detectRes.json();
 
       // SAM2 segmentation
-      const samRes = await fetch("/api/sam2-segment", {
+      const samRes = await fetch("/api/detections/sam2-segment", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ assetId, items }),
@@ -1032,7 +1032,7 @@ export default function MistralSam2UploadPage() {
 
       try {
         const response = await fetch(
-          "/api/estimate-nutrition-ingredient-mistral",
+          "/api/detections/estimate-nutrition-ingredient-mistral",
           {
             method: "POST",
             headers: {
