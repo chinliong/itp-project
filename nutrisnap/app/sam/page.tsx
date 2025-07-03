@@ -1089,7 +1089,7 @@ export default function MistralSam2UploadPage() {
                   Upload Your Dish
                 </h2>
                 <p className="text-gray-600 text-lg max-w-md mx-auto">
-                  Let Mistral and SAM2 AI help you analyze and label your dish.
+                  Let our AI help you analyze and label your dish.
                 </p>
               </div>
               <div className="w-full border-2 border-dashed border-blue-300 rounded-2xl p-12 text-center hover:border-blue-400 transition-all duration-300 bg-gradient-to-br from-blue-50 to-purple-50 hover:from-blue-100 hover:to-purple-100 group cursor-pointer">
@@ -2383,7 +2383,7 @@ export default function MistralSam2UploadPage() {
               />
             </svg>
           </div>
-          NutriAI - Mistral & SAM2
+          NutriAI
         </h1>
         <LogoutButton />
       </div>

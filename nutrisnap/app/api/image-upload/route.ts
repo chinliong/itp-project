@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { registerAndUploadImage } from '@/lib/florence';
+import { registerAndUploadImage } from '@/lib/uploadAsset';
 
 export async function POST(req: NextRequest) {
   try {
