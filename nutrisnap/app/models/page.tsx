@@ -57,7 +57,7 @@ export default function SelectModelPage() {
           </Button>
           <div className="flex flex-col sm:flex-row justify-center gap-4">
           <Button
-            onClick={() => router.push("/mistral-upload")}
+            onClick={() => router.push("/sam")}
             className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-3 rounded-xl shadow-md hover:shadow-lg"
           >
             ✨ AI Labeling (Mistral + Florence)

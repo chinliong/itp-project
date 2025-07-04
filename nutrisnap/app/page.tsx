@@ -45,7 +45,7 @@ export default function Home() {
       if (!res.ok) throw new Error("Session exchange failed");
 
       // 5️⃣ Redirect into protected area
-      router.push("/mistral-upload");
+      router.push("/login");
     } catch (err) {
       console.error("Guest login error:", err);
       // TODO: surface an error toast here

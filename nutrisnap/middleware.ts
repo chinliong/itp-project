@@ -6,11 +6,11 @@ export function middleware(req: NextRequest) {
 
   // mark "/" as public so we can redirect it when already logged in
   const publicPaths = ["/", "/login", "/register"];
-  const protectedPath = "/mistral-upload";
+  const protectedPath = "/sam";
 
   // 1. If visiting any public path with a session → go to /konvatest
   if (publicPaths.includes(pathname) && session) {
-    return NextResponse.redirect(new URL("/mistral-upload", req.url));
+    return NextResponse.redirect(new URL("/sam", req.url));
   }
 
   // 2. If visiting /konvatest without a session → go to /login
