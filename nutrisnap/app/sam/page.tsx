@@ -430,6 +430,22 @@ export default function MistralSam2UploadPage() {
 
   const { width, height, scaleX, scaleY } = scaledSize;
 
+
+  function getPolygonArea(polygon: { x: number; y: number }[]): number {
+  let area = 0;
+  const n = polygon.length;
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    area += polygon[i].x * polygon[j].y - polygon[j].x * polygon[i].y;
+  }
+  return Math.abs(area / 2);
+  }
+
+
+
+
+
+
   // Add useEffect to update label when selection changes in labeling mode (keep as is)
   useEffect(() => {
     if (
@@ -937,6 +953,18 @@ export default function MistralSam2UploadPage() {
       });
 
       try {
+        const matchedPolygon = polygons.find(
+          (p) => p.label.toLowerCase() === ingredientName.toLowerCase()
+        );
+
+        let areaRatio = 1.0;
+        if (matchedPolygon && originalSize.width && originalSize.height) {
+          const imageArea = originalSize.width * originalSize.height;
+          const polygonArea = getPolygonArea(matchedPolygon.polygon);
+          areaRatio = polygonArea / imageArea;
+          areaRatio = Math.min(Math.max(areaRatio, 0.05), 2.0); // clamp to avoid extremes
+        }
+
         const response = await fetch(
           "/api/detections/estimate-nutrition-ingredient-mistral",
           {
@@ -946,7 +974,8 @@ export default function MistralSam2UploadPage() {
             },
             body: JSON.stringify({
               ingredient: ingredientName,
-              base64Image: base64ToUse
+              base64Image: base64ToUse,
+              areaRatio
             }),
           }
         );

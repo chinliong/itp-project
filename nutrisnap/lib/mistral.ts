@@ -115,31 +115,41 @@ export async function estimateMacrosFromImage(
 export async function estimateNutritionForIngredient(
   ingredientName: string,
   apiKey: string,
-  base64Image: string
+  base64Image: string,
+  areaRatio: number // NEW PARAM
 ): Promise<any> {
   console.time(`Mistral nutrition estimation for ${ingredientName}`);
 
   const htmlImage = `<img src="data:image/jpeg;base64,${base64Image}" />`;
-  const prompt = `
-        You are a nutrition expert. Looking at this image, I need nutritional facts for the "${ingredientName}" that appears in the image. 
-        Please estimate the portion size based on what you can see in the image compared to other items or typical serving contexts.
-        
-        ${htmlImage}
-        
-        Respond as a JSON object with this exact structure:
-        {
-          "ingredient": "${ingredientName}",
-          "portion": "estimated portion size specifically in grams based on image context (e.g., '100g')",
-          "macros": {
-            "calories": number,
-            "protein": number,
-            "carbs": number,
-            "fat": number
-          }
-        }
+  const areaPercent = Math.round((areaRatio ?? 1.0) * 100); // fallback to 100% if missing
 
-        Use the visual context from the image to estimate realistic portion sizes and provide accurate nutritional values for that portion. Respond only with the JSON object.
-    `.trim();
+  const prompt = `
+You are a nutrition expert. Looking at this image, I need nutritional facts for the "${ingredientName}" that appears in the image.
+
+This ingredient occupies approximately ${areaPercent}% of the image. Based on this visual area context, estimate:
+- Portion size in grams
+- Calories
+- Protein (g)
+- Carbs (g)
+- Fat (g)
+
+Use common real-world serving size references, and scale portion based on visible size.
+
+${htmlImage}
+
+Respond as a JSON object with this structure:
+{
+  "ingredient": "${ingredientName}",
+  "portion": "estimated portion size in grams (e.g., '80g')",
+  "macros": {
+    "calories": number,
+    "protein": number,
+    "carbs": number,
+    "fat": number
+  }
+}
+Respond only with the JSON object.
+  `.trim();
 
   const response = await fetch(MISTRAL_API, {
     method: "POST",
