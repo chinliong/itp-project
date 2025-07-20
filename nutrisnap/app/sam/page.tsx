@@ -1043,7 +1043,7 @@ export default function MistralSam2UploadPage() {
         // 2. Create an API route in app/api/ingredients/route.tsx (similar to app/api/foods/route.tsx).
         // 3. Uncomment and modify the following block to fetch from that new API route.
 
-        /*
+        
         const ingredientsResponse = await fetch("/api/ingredients");
         if (!ingredientsResponse.ok) {
           console.error("Failed to fetch common ingredients:", await ingredientsResponse.text());
@@ -1064,7 +1064,7 @@ export default function MistralSam2UploadPage() {
           const data = await ingredientsResponse.json();
           setDynamicCommonIngredients(data.ingredients);
         }
-        */
+        
 
         // For now, if you don't have a dynamic ingredients list, keep the static one or remove this section.
         // If you removed the static commonIngredients, you must uncomment and populate dynamicCommonIngredients.
