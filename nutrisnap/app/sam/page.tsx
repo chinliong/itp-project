@@ -1066,20 +1066,7 @@ export default function MistralSam2UploadPage() {
         }
         
 
-        // For now, if you don't have a dynamic ingredients list, keep the static one or remove this section.
-        // If you removed the static commonIngredients, you must uncomment and populate dynamicCommonIngredients.
-        setDynamicCommonIngredients([ // Keep this if you want a local fallback for now
-          "Chicken", "Beef", "Pork", "Fish", "Shrimp", "Duck",
-          "Tofu", "Egg", "Rice", "Noodles", "Bread", "Pasta",
-          "Rice Flour", "Wheat Flour", "Tapioca Pearls", "Carrot",
-          "Broccoli", "Spinach", "Onion", "Garlic", "Tomato",
-          "Potato", "Bell Pepper", "Mushroom", "Cabbage", "Lettuce",
-          "Cucumber", "Radish", "Apple", "Banana", "Orange",
-          "Pandan Leaves", "Cheese", "Milk", "Yogurt", "Coconut Milk",
-          "Soy Sauce", "Fish Sauce", "Sambal", "Chilli", "Curry Powder",
-          "Palm Sugar", "Pepper", "Salt", "Sugar", "Oil", "Vinegar",
-          "Herbs", "Spices",
-        ]);
+      
 
       } catch (error) {
         console.error("Error fetching dynamic lists:", error);
