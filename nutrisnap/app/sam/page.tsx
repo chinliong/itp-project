@@ -1062,7 +1062,7 @@ export default function MistralSam2UploadPage() {
           ]);
         } else {
           const data = await ingredientsResponse.json();
-          setDynamicCommonIngredients(data.ingredients);
+          setDynamicCommonIngredients(data.foods);
         }
         
 
