@@ -953,14 +953,28 @@ export default function MistralSam2UploadPage() {
       });
 
       try {
+        console.log("[DEBUG] Polygons list:", polygons);
+        console.log("[DEBUG] Ingredient name being searched:", `"${ingredientName.trim().toLowerCase()}"`);
+
+        polygons.forEach((p) => {
+          console.log(
+            "[DEBUG] Comparing polygon label:",
+            `"${p.label.trim().toLowerCase()}" ↔ "${ingredientName.trim().toLowerCase()}"`
+          );
+        });
+
         const matchedPolygon = polygons.find(
-          (p) => p.label.toLowerCase() === ingredientName.toLowerCase()
+          (p) => p.label.trim().toLowerCase() === ingredientName.trim().toLowerCase()
         );
+
+        console.log("[DEBUG] matchedPolygon:", matchedPolygon);
 
         let areaRatio = 1.0;
         if (matchedPolygon && originalSize.width && originalSize.height) {
           const imageArea = originalSize.width * originalSize.height;
           const polygonArea = getPolygonArea(matchedPolygon.polygon);
+          console.log("[DEBUG] Polygon area:", polygonArea);
+          console.log("[DEBUG] Image area:", imageArea);
           areaRatio = polygonArea / imageArea;
           areaRatio = Math.min(Math.max(areaRatio, 0.05), 2.0); // clamp to avoid extremes
         }
@@ -990,13 +1004,50 @@ export default function MistralSam2UploadPage() {
         console.log('Nutrition API response for', ingredientName, ':', data);
 
         if (data.nutrition) {
+          const nutrition = data.nutrition;
+
+          const portionStr = nutrition?.portion ?? "100 g";
+          const portionNum = parseFloat(portionStr.replace(/[^\d.]/g, "")); // "100 g" → 100
+
+          const scaleFactor = matchedPolygon && portionNum > 0 ? areaRatio : 1.0;
+          const finalPortion = Math.round(portionNum * scaleFactor);
+          console.log("[DEBUG] 🔢 Base portionStr:", portionStr);
+          console.log("[DEBUG] 📏 Parsed portionNum:", portionNum);
+          console.log("[DEBUG] 🧮 AreaRatio:", areaRatio);
+          console.log("[DEBUG] ✖️ ScaleFactor used:", scaleFactor);
+          console.log("[DEBUG] ✅ Final portion:", finalPortion, "g");
+
+          const parseGrams = (val: any) =>
+            typeof val === "string" ? parseFloat(val.replace(/[^\d.]/g, "")) : Number(val);
+
+          const base = nutrition.macros || {};
+
+          const scaledMacros = {
+            calories: +((parseGrams(base.calories) ?? 0) * scaleFactor).toFixed(2),
+            protein: +((parseGrams(base.protein) ?? 0) * scaleFactor).toFixed(2),
+            carbs: +((parseGrams(base.carbs) ?? 0) * scaleFactor).toFixed(2),
+            fat: +((parseGrams(base.fat) ?? 0) * scaleFactor).toFixed(2),
+          };
+
+          console.log("[DEBUG] 🔬 Scaled macros:", scaledMacros);
+
+          const finalNutrition = {
+            ingredient: nutrition.ingredient,
+            portion: `${finalPortion} g`,
+            macros: scaledMacros,
+          };
+
           setNutritionFacts((prev) => {
             const newMap = new Map(prev);
-            newMap.set(ingredientKey, data.nutrition);
+            newMap.set(ingredientKey, finalNutrition);
             return newMap;
           });
-          console.log('Successfully added nutrition facts for:', ingredientName);
-        } else {
+
+          console.log("Scaled and saved nutrition for:", ingredientName);
+        }
+        
+    
+        else {
           console.warn('No nutrition data in response for:', ingredientName);
         }
       } catch (error) {
@@ -1759,8 +1810,9 @@ export default function MistralSam2UploadPage() {
                           });
 
                           // Automatically fetch nutrition facts for the updated ingredient
-                          fetchNutritionFacts(currentLabel);
-
+                          setTimeout(() => {
+                            fetchNutritionFacts(currentLabel);
+                          }, 0);
                           setCurrentLabel("");
                           setCurrentIngredientSuggestions([]);
                         }
