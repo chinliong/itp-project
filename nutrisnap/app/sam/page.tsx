@@ -1246,7 +1246,7 @@ export default function MistralSam2UploadPage() {
                     What's the name of this dish?
                   </label>
                   <div className="flex gap-3 items-start relative z-30 overflow-visible">
-                    <Command className="flex-grow shadow-sm rounded-xl border border-gray-200 relative z-50">
+                    <Command className="flex-grow shadow-sm rounded-xl border border-gray-200 relative z-9999">
                       <CommandInput
                         placeholder="Find / Enter dish name..."
                         value={dishName}
@@ -1461,7 +1461,7 @@ export default function MistralSam2UploadPage() {
                             Name this ingredient:
                           </p>
                           <div className="flex gap-3 items-start">
-                            <Command className="flex-grow shadow-sm rounded-xl border border-gray-200 relative z-50">
+                            <Command className="flex-grow shadow-sm rounded-xl border border-gray-200 relative z-9999">
                               <CommandInput
                                 placeholder="Find / Enter ingredient..."
                                 value={currentLabel}
@@ -1704,7 +1704,7 @@ export default function MistralSam2UploadPage() {
                 </div>
                 <div className="flex flex-col gap-4">
                   <div className="flex gap-3 items-stretch">
-                    <Command className="flex-grow shadow-sm rounded-xl border border-gray-200 relative z-50">
+                    <Command className="flex-grow shadow-sm rounded-xl border border-gray-200 relative z-9999">
                       <CommandInput
                         placeholder={
                           selectedRegionIndex !== null
