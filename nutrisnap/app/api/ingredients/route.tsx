@@ -4,7 +4,7 @@ import { db as adminDb } from "@/lib/firebaseAdmin"; // Ensure this path is corr
 
 export async function GET(req: NextRequest) {
   try {
-    const foodsCollectionRef = adminDb.collection("vegetable_fruit");
+    const foodsCollectionRef = adminDb.collection("ingredients");
     const querySnapshot = await foodsCollectionRef.get();
 
     const foods: string[] = [];
