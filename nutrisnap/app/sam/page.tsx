@@ -1277,7 +1277,7 @@ export default function MistralSam2UploadPage() {
         return (
           <div className="flex flex-col items-center w-full max-w-4xl space-y-6 relative">
             {/* Dish Name Section */}
-            <div className="w-full bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg p-6 border border-gray-100 relative z-10">
+            <div className="w-full bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg p-6 border border-gray-100 relative z-20">
               {!dishNameConfirmed ? (
                 <div className="flex flex-col gap-3 relative z-20">
                   <label className="text-base font-semibold text-gray-700 flex items-center gap-2">
@@ -1297,7 +1297,7 @@ export default function MistralSam2UploadPage() {
                     What's the name of this dish?
                   </label>
                   <div className="flex gap-3 items-start relative z-30 overflow-visible">
-                    <Command className="flex-grow shadow-sm rounded-xl border border-gray-200 relative z-50">
+                    <Command className="flex-grow shadow-sm rounded-xl border border-gray-200 relative z-[9999]">
                       <CommandInput
                         placeholder="Find / Enter dish name..."
                         value={dishName}
@@ -2044,7 +2044,7 @@ export default function MistralSam2UploadPage() {
             </div>
 
             {/* Ingredients List (keep as is) */}
-            <div className="w-full bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg p-6 border border-gray-100">
+            <div className="w-full bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg p-6 border border-gray-100 ">
               <h2 className="font-bold text-xl mb-5 text-gray-800 border-b border-gray-200 pb-3 flex items-center gap-3">
                 <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-emerald-500 rounded-full flex items-center justify-center shadow-md">
                   <svg
