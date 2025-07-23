@@ -1461,7 +1461,7 @@ export default function MistralSam2UploadPage() {
                             Name this ingredient:
                           </p>
                           <div className="flex gap-3 items-start">
-                            <Command className="flex-grow shadow-sm rounded-xl border border-gray-200 relative z-50">
+                            <Command className="flex-grow shadow-sm rounded-xl border border-gray-200 relative z-[9999]">
                               <CommandInput
                                 placeholder="Find / Enter ingredient..."
                                 value={currentLabel}
