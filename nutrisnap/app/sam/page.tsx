@@ -1381,8 +1381,8 @@ export default function MistralSam2UploadPage() {
 
             {/* Action Panels */}
             {step === "segmenting" && (
-              <div className="w-full bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg p-6 border border-gray-100">
-                {isDrawingMode ? (
+  <div className="w-full bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg p-6 border border-gray-100 relative z-20"> {/* Add relative z-20 */}
+                  {isDrawingMode ? (
                   <>
                     <div className="p-5 bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl w-full text-center mb-4 border border-blue-200">
                       <div className="flex items-center justify-center gap-3 mb-2">
@@ -1455,52 +1455,58 @@ export default function MistralSam2UploadPage() {
                         </Button>
                       )}
 
-                   {currentRegion?.isComplete && (
-  <div className="mt-4 border-t border-gray-200 pt-4">
-    <p className="text-base font-semibold mb-3 text-gray-700">
-      Name this ingredient:
-    </p>
-    <div className="flex gap-3 items-start">
-      <Command className="flex-grow shadow-sm rounded-xl border border-gray-200 relative z-[9999]"> {/* <-- Change z-9999 to z-[9999] */}
-        <CommandInput
-          placeholder="Find / Enter ingredient..."
-          value={currentLabel}
-          onValueChange={(search) => {
-            setCurrentLabel(search);
-            if (search.trim()) {
-              // UPDATED: Use dynamicCommonIngredients here
-              setCurrentIngredientSuggestions(
-                dynamicCommonIngredients.filter((ing) =>
-                  ing.toLowerCase().includes(search.toLowerCase())
-                )
-              );
-            } else {
-              setCurrentIngredientSuggestions([]);
-            }
-          }}
-          autoFocus
-          className="text-base"
-        />
-        {currentLabel.trim() &&
-          currentIngredientSuggestions.length > 0 && (
-            <CommandList>
-              <CommandGroup>
-                {currentIngredientSuggestions.map((ing) => (
-                  <CommandItem
-                    key={ing}
-                    onSelect={() => {
-                      setCurrentLabel(ing);
-                      setCurrentIngredientSuggestions([]);
-                    }}
-                    className="cursor-pointer hover:bg-green-50"
-                  >
-                    {ing}
-                  </CommandItem>
-                ))}
-              </CommandGroup>
-            </CommandList>
-          )}
-      </Command>
+                      {currentRegion?.isComplete && (
+                        <div className="mt-4 border-t border-gray-200 pt-4">
+                          <p className="text-base font-semibold mb-3 text-gray-700">
+                            Name this ingredient:
+                          </p>
+                          <div className="flex gap-3 items-start">
+                            <Command className="flex-grow shadow-sm rounded-xl border border-gray-200 relative z-[9999]">
+                              <CommandInput
+                                placeholder="Find / Enter ingredient..."
+                                value={currentLabel}
+                                onValueChange={(search) => {
+                                  setCurrentLabel(search);
+                                  if (search.trim()) {
+                                    // UPDATED: Use dynamicCommonIngredients here
+                                    setCurrentIngredientSuggestions(
+                                      dynamicCommonIngredients.filter((ing) =>
+                                        ing
+                                          .toLowerCase()
+                                          .includes(search.toLowerCase())
+                                      )
+                                    );
+                                  } else {
+                                    setCurrentIngredientSuggestions([]);
+                                  }
+                                }}
+                                autoFocus
+                                className="text-base"
+                              />
+                              {currentLabel.trim() &&
+                                currentIngredientSuggestions.length > 0 && (
+                                  <CommandList>
+                                    <CommandGroup>
+                                      {currentIngredientSuggestions.map(
+                                        (ing) => (
+                                          <CommandItem
+                                            key={ing}
+                                            onSelect={() => {
+                                              setCurrentLabel(ing);
+                                              setCurrentIngredientSuggestions(
+                                                []
+                                              );
+                                            }}
+                                            className="cursor-pointer hover:bg-green-50"
+                                          >
+                                            {ing}
+                                          </CommandItem>
+                                        )
+                                      )}
+                                    </CommandGroup>
+                                  </CommandList>
+                                )}
+                            </Command>
                             <Button
                               onClick={handleCompletePolygon}
                               disabled={!currentLabel.trim()}
@@ -1658,8 +1664,8 @@ export default function MistralSam2UploadPage() {
             )}
 
             {step === "labeling" && (
-              <div className="w-full bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg p-6 border border-gray-100">
-                <div className="p-5 bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl w-full mb-4 border border-green-200">
+  <div className="w-full bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg p-6 border border-gray-100 relative z-20"> {/* Add relative z-20 */}
+                  <div className="p-5 bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl w-full mb-4 border border-green-200">
                   <h3 className="font-bold text-green-800 mb-2 flex items-center gap-3 text-lg">
                     <div className="w-10 h-10 bg-green-600 rounded-full flex items-center justify-center">
                       <svg
