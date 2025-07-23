@@ -1455,58 +1455,52 @@ export default function MistralSam2UploadPage() {
                         </Button>
                       )}
 
-                      {currentRegion?.isComplete && (
-                        <div className="mt-4 border-t border-gray-200 pt-4">
-                          <p className="text-base font-semibold mb-3 text-gray-700">
-                            Name this ingredient:
-                          </p>
-                          <div className="flex gap-3 items-start">
-                            <Command className="flex-grow shadow-sm rounded-xl border border-gray-200 relative z-[9999]">
-                              <CommandInput
-                                placeholder="Find / Enter ingredient..."
-                                value={currentLabel}
-                                onValueChange={(search) => {
-                                  setCurrentLabel(search);
-                                  if (search.trim()) {
-                                    // UPDATED: Use dynamicCommonIngredients here
-                                    setCurrentIngredientSuggestions(
-                                      dynamicCommonIngredients.filter((ing) =>
-                                        ing
-                                          .toLowerCase()
-                                          .includes(search.toLowerCase())
-                                      )
-                                    );
-                                  } else {
-                                    setCurrentIngredientSuggestions([]);
-                                  }
-                                }}
-                                autoFocus
-                                className="text-base"
-                              />
-                              {currentLabel.trim() &&
-                                currentIngredientSuggestions.length > 0 && (
-                                  <CommandList>
-                                    <CommandGroup>
-                                      {currentIngredientSuggestions.map(
-                                        (ing) => (
-                                          <CommandItem
-                                            key={ing}
-                                            onSelect={() => {
-                                              setCurrentLabel(ing);
-                                              setCurrentIngredientSuggestions(
-                                                []
-                                              );
-                                            }}
-                                            className="cursor-pointer hover:bg-green-50"
-                                          >
-                                            {ing}
-                                          </CommandItem>
-                                        )
-                                      )}
-                                    </CommandGroup>
-                                  </CommandList>
-                                )}
-                            </Command>
+                   {currentRegion?.isComplete && (
+  <div className="mt-4 border-t border-gray-200 pt-4">
+    <p className="text-base font-semibold mb-3 text-gray-700">
+      Name this ingredient:
+    </p>
+    <div className="flex gap-3 items-start">
+      <Command className="flex-grow shadow-sm rounded-xl border border-gray-200 relative z-[9999]"> {/* <-- Change z-9999 to z-[9999] */}
+        <CommandInput
+          placeholder="Find / Enter ingredient..."
+          value={currentLabel}
+          onValueChange={(search) => {
+            setCurrentLabel(search);
+            if (search.trim()) {
+              // UPDATED: Use dynamicCommonIngredients here
+              setCurrentIngredientSuggestions(
+                dynamicCommonIngredients.filter((ing) =>
+                  ing.toLowerCase().includes(search.toLowerCase())
+                )
+              );
+            } else {
+              setCurrentIngredientSuggestions([]);
+            }
+          }}
+          autoFocus
+          className="text-base"
+        />
+        {currentLabel.trim() &&
+          currentIngredientSuggestions.length > 0 && (
+            <CommandList>
+              <CommandGroup>
+                {currentIngredientSuggestions.map((ing) => (
+                  <CommandItem
+                    key={ing}
+                    onSelect={() => {
+                      setCurrentLabel(ing);
+                      setCurrentIngredientSuggestions([]);
+                    }}
+                    className="cursor-pointer hover:bg-green-50"
+                  >
+                    {ing}
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            </CommandList>
+          )}
+      </Command>
                             <Button
                               onClick={handleCompletePolygon}
                               disabled={!currentLabel.trim()}
