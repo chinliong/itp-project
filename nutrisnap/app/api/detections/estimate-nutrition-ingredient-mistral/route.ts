@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { estimateNutritionForIngredient } from "@/lib/mistral";
+import { estimateNutritionForIngredient , getMacrosFromDB} from "@/lib/mistral";
 
 export async function POST(req: NextRequest) {
   try {
@@ -26,14 +26,24 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const dbNutrition = await getMacrosFromDB(ingredient);
+    if (dbNutrition) {
+      console.log("[DB HIT]:", ingredient);
+      return Response.json({ nutrition: dbNutrition, source: "db" });
+    } else {
+      console.log("[VLM FALLBACK]:", ingredient);
+    }
+
+    // Step 2: Fall back to Mistral
     const nutrition = await estimateNutritionForIngredient(
       ingredient,
       apiKey,
       base64Image,
-      areaRatio 
+      areaRatio
     );
-
     return Response.json({ nutrition });
+
+
   } catch (err) {
     console.error("Mistral Nutrition API Error:", err);
     return new Response(JSON.stringify({ error: "Something went wrong." }), {

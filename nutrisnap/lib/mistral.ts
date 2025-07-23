@@ -1,5 +1,7 @@
 const MISTRAL_API = "https://integrate.api.nvidia.com/v1/chat/completions";
 const MODEL = "mistralai/mistral-small-3.1-24b-instruct-2503";
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase"; // adjust path as needed
 
 export async function detectFoodItemsFromImage(
   base64Image: string,
@@ -110,6 +112,39 @@ export async function estimateMacrosFromImage(
     console.error("Failed to parse Mistral response as JSON:", content);
     return [];
   }
+}
+
+function parseGrams(value: string): number {
+  if (!value || typeof value !== "string") return 0;
+  const num = parseFloat(value.replace(/[^\d.]/g, ""));
+  return isNaN(num) ? 0 : num;
+}
+
+
+export async function getMacrosFromDB(ingredientName: string): Promise<any | null> {
+  const normalized = ingredientName.trim();
+  console.log("[FIRESTORE LOOKUP] Ingredient key:", normalized);
+
+  const docRef = doc(db, "ingredients", normalized);
+  const snap = await getDoc(docRef);
+
+  if (!snap.exists()) {
+    console.warn("[FIRESTORE] No matching doc found → fallback to VLM:", normalized);
+    return null;
+  }
+
+  console.log("[FIRESTORE] Match found for:", normalized);
+
+  const data = snap.data();
+  return {
+    ingredient: data.name,
+    portion: data.per_serving,
+    macros: {
+      protein: parseGrams(data.nutrients.protein_g),
+      carbs: parseGrams(data.nutrients.carbohydrate_g),
+      fat: parseGrams(data.nutrients.total_fat_g),
+    }
+  };
 }
 
 export async function estimateNutritionForIngredient(
