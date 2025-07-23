@@ -1277,7 +1277,7 @@ export default function MistralSam2UploadPage() {
         return (
           <div className="flex flex-col items-center w-full max-w-4xl space-y-6 relative">
             {/* Dish Name Section */}
-            <div className="w-full bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg p-6 border border-gray-100 relative z-20">
+            <div className="w-full bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg p-6 border border-gray-100 relative z-40">
               {!dishNameConfirmed ? (
                 <div className="flex flex-col gap-3 relative z-20">
                   <label className="text-base font-semibold text-gray-700 flex items-center gap-2">
@@ -1588,7 +1588,7 @@ export default function MistralSam2UploadPage() {
                 ) : (
                   <>
                     {/* ... (Quick Guide and Segment/Edit/Delete Buttons - keep as is) ... */}
-                    <div className="p-5 bg-gradient-to-r from-gray-50 to-slate-50 rounded-xl w-full mb-4 border border-gray-200">
+                    <div className="p-5 bg-gradient-to-r from-gray-50 to-slate-50 rounded-xl w-full mb-4 border border-gray-200 ">
                       <h3 className="font-bold text-gray-800 mb-3 text-lg flex items-center gap-2">
                         <svg
                           className="w-6 h-6 text-blue-600"
