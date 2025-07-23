@@ -54,32 +54,30 @@ export async function estimateMacrosFromImage(
   const htmlImage = `<img src="data:image/jpeg;base64,${base64Image}" />`;
 
   const prompt = `
-        You are a nutritionist AI. Given the following image of a meal, identify all distinct food items you can recognize.
-        For each item, estimate:
-        - Name
-        - Portion size specifically in grams (e.g., '100g')
-        - Calories
-        - Protein (grams)
-        - Carbohydrates (grams)
-        - Fat (grams)
+    You are a nutritionist AI. Given the following image of a meal, identify all distinct food items you can recognize.
+    For each item, estimate:
+    - Name
+    - Portion size specifically in grams (e.g., '100g')
+    - Protein (grams)
+    - Carbohydrates (grams)
+    - Fat (grams)
 
-        Respond as a JSON array with this structure:
-        [
-          {
-            "item": "name",
-            "portion": "amount",
-            "macros": {
-              "calories": number,
-              "protein": number,
-              "carbs": number,
-              "fat": number
-            }
-          }
-        ]
+    Respond as a JSON array with this structure:
+    [
+      {
+        "item": "name",
+        "portion": "amount",
+        "macros": {
+          "protein": number,
+          "carbs": number,
+          "fat": number
+        }
+      }
+    ]
 
-        Respond only with the JSON array.
-        ${htmlImage}
-    `.trim();
+    Respond only with the JSON array.
+    ${htmlImage}
+  `.trim();
 
   const response = await fetch(MISTRAL_API, {
     method: "POST",
@@ -159,31 +157,29 @@ export async function estimateNutritionForIngredient(
   const areaPercent = Math.round((areaRatio ?? 1.0) * 100); // fallback to 100% if missing
 
   const prompt = `
-You are a nutrition expert. Looking at this image, I need nutritional facts for the "${ingredientName}" that appears in the image.
+    You are a nutrition expert. Looking at this image, I need nutritional facts for the "${ingredientName}" that appears in the image.
 
-This ingredient occupies approximately ${areaPercent}% of the image. Based on this visual area context, estimate:
-- Portion size in grams
-- Calories
-- Protein (g)
-- Carbs (g)
-- Fat (g)
+    This ingredient occupies approximately ${areaPercent}% of the image. Based on this visual area context, estimate:
+    - Portion size in grams
+    - Protein (g)
+    - Carbs (g)
+    - Fat (g)
 
-Use common real-world serving size references, and scale portion based on visible size.
+    Use common real-world serving size references, and scale portion based on visible size.
 
-${htmlImage}
+    ${htmlImage}
 
-Respond as a JSON object with this structure:
-{
-  "ingredient": "${ingredientName}",
-  "portion": "estimated portion size in grams (e.g., '80g')",
-  "macros": {
-    "calories": number,
-    "protein": number,
-    "carbs": number,
-    "fat": number
-  }
-}
-Respond only with the JSON object.
+    Respond as a JSON object with this structure:
+    {
+      "ingredient": "${ingredientName}",
+      "portion": "estimated portion size in grams (e.g., '80g')",
+      "macros": {
+        "protein": number,
+        "carbs": number,
+        "fat": number
+      }
+    }
+    Respond only with the JSON object.
   `.trim();
 
   const response = await fetch(MISTRAL_API, {

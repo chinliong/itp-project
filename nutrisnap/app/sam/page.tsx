@@ -37,7 +37,7 @@ interface NutritionFacts {
   ingredient: string;
   portion: string;
   macros: {
-    calories: number;
+    // calories: number;
     protein: number;
     carbs: number;
     fat: number;
@@ -1023,7 +1023,7 @@ export default function MistralSam2UploadPage() {
           const base = nutrition.macros || {};
 
           const scaledMacros = {
-            calories: +((parseGrams(base.calories) ?? 0) * scaleFactor).toFixed(2),
+            // calories: +((parseGrams(base.calories) ?? 0) * scaleFactor).toFixed(2),
             protein: +((parseGrams(base.protein) ?? 0) * scaleFactor).toFixed(2),
             carbs: +((parseGrams(base.carbs) ?? 0) * scaleFactor).toFixed(2),
             fat: +((parseGrams(base.fat) ?? 0) * scaleFactor).toFixed(2),
@@ -2193,12 +2193,12 @@ export default function MistralSam2UploadPage() {
                                       Portion: {nutrition.portion}
                                     </div>
                                     <div className="grid grid-cols-2 gap-2 mt-2">
-                                      <div className="bg-white/70 rounded px-2 py-1">
+                                      {/* <div className="bg-white/70 rounded px-2 py-1">
                                         <span className="font-medium">
                                           Calories:
                                         </span>{" "}
                                         {nutrition.macros.calories}kcal
-                                      </div>
+                                      </div> */}
                                       <div className="bg-white/70 rounded px-2 py-1">
                                         <span className="font-medium">
                                           Protein:
@@ -2309,7 +2309,7 @@ export default function MistralSam2UploadPage() {
                               polygon.label.toLowerCase().trim()
                             );
                             if (nutrition) {
-                              acc.calories += nutrition.macros.calories;
+                              // acc.calories += nutrition.macros.calories;
                               acc.protein += nutrition.macros.protein;
                               acc.carbs += nutrition.macros.carbs;
                               acc.fat += nutrition.macros.fat;
@@ -2321,15 +2321,15 @@ export default function MistralSam2UploadPage() {
                       );
 
                       return (
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                          <div className="bg-white/80 rounded-lg p-3 text-center border border-blue-200">
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                          {/* <div className="bg-white/80 rounded-lg p-3 text-center border border-blue-200">
                             <div className="text-2xl font-bold text-blue-700">
                               {totals.calories.toFixed(0)}kcal
                             </div>
                             <div className="text-sm text-blue-600 font-medium">
                               Calories
                             </div>
-                          </div>
+                          </div> */}
                           <div className="bg-white/80 rounded-lg p-3 text-center border border-blue-200">
                             <div className="text-2xl font-bold text-green-700">
                               {totals.protein.toFixed(1)}g
