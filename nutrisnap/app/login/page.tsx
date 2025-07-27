@@ -36,7 +36,7 @@ export default function LoginPage() {
         throw new Error(`Login failed: ${text}`);
       }
 
-      router.push("/login");
+router.push("/sam");
     } catch (err: any) {
       console.error("💥 Login error:", err);
       if (err.name === "ZodError") {
